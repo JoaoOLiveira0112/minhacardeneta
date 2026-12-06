@@ -36,21 +36,29 @@
        TELA 1: INÍCIO (FORMA DE VENDA + ENGRENAGEM)
   ========================================================== -->
   <section id="screen-home" class="flex-1 flex flex-col justify-between p-6 max-w-md mx-auto w-full">
-    <header class="flex items-center justify-between pt-2">
-      <div class="flex items-center gap-2 flex-wrap">
+    <header class="flex items-center justify-between pt-2 gap-2">
+      <div class="flex items-center gap-1.5 flex-wrap">
         <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-full shadow-sm border border-slate-200/80">
           <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
           <span id="status-text" class="text-xs font-semibold text-slate-600">Conectando...</span>
         </div>
-        <span id="license-status-badge" class="hidden text-[11px] font-bold px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200"></span>
+        <span id="license-status-badge" onclick="openLicenseLockModal('', true)" title="Trocar chave de acesso" class="hidden cursor-pointer text-[11px] font-bold px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200 active:scale-95"></span>
       </div>
 
-      <button onclick="openSettingsMenu()" aria-label="Configurações" class="w-12 h-12 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-center text-slate-700 active:scale-95 transition">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-        </svg>
-      </button>
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="openMasterAuthModal()" aria-label="Gestão de Licenças" title="Painel do Dono (Licenças)" class="w-10 h-12 rounded-2xl bg-slate-100 border border-slate-200/80 flex items-center justify-center text-slate-500 active:scale-95 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </button>
+
+        <button onclick="openSettingsMenu()" aria-label="Configurações" class="w-12 h-12 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-center text-slate-700 active:scale-95 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
+      </div>
     </header>
 
     <main class="my-auto py-8 flex flex-col items-center w-full">
@@ -257,24 +265,1821 @@
     </div>
   </section>
 
+  <!-- =========================================================
+       TELA DO DONO: GERENCIAR CHAVES DE 30 DIAS E SENHA MESTRA
+  ========================================================== -->
+  <section id="screen-master" class="hidden flex-1 flex flex-col max-w-md mx-auto w-full p-4 pb-12 gap-4">
+    <header class="flex items-center justify-between py-2">
+      <button onclick="exitMasterPanel()" class="flex items-center gap-1.5 text-slate-700 font-bold text-sm bg-white px-3.5 py-2 rounded-xl border border-slate-200 active:scale-95">
+        <span>←</span> Sair
+      </button>
+      <h2 class="text-lg font-black text-slate-900">Painel de Locações</h2>
+      <div class="w-16"></div>
+    </header>
+
+    <!-- Criar Nova Chave de 30 dias -->
+    <form onsubmit="createNewLicense(event)" class="bg-white p-4 rounded-3xl border border-slate-200 shadow-sm flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-slate-900">Nova Chave (30 dias)</h3>
+        <button type="button" onclick="fillRandomKey()" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 active:scale-95">
+          Gerar código
+        </button>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Nome do Cliente *</label>
+        <input id="new-lic-client" type="text" required placeholder="Ex: Bar do Carlos" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">ID da Conta (locacao_id) *</label>
+          <input id="new-lic-locacao" type="text" required placeholder="Ex: bar_carlos" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold lowercase" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Chave de Acesso *</label>
+          <input id="new-lic-key" type="text" required placeholder="Ex: CARLOS-30D" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-black uppercase" />
+        </div>
+      </div>
+
+      <p class="text-[11px] text-slate-500 leading-relaxed">
+        Dica: para renovar um cliente antigo sem apagar os produtos e vendas dele, use o <strong>mesmo ID da Conta (locacao_id)</strong> com uma nova chave.
+      </p>
+
+      <button type="submit" class="w-full py-3 rounded-2xl bg-slate-900 text-white font-extrabold text-sm shadow active:scale-95">
+        Criar Chave de 30 Dias
+      </button>
+    </form>
+
+    <!-- Lista de Chaves Criadas -->
+    <div class="flex flex-col gap-2.5">
+      <div class="flex items-center justify-between px-1">
+        <h3 class="text-xs font-extrabold uppercase text-slate-500">Chaves Cadastradas</h3>
+        <button onclick="loadMasterLicenses()" class="text-xs font-bold text-sky-700">Atualizar</button>
+      </div>
+      <div id="master-licenses-list" class="flex flex-col gap-2.5"></div>
+    </div>
+
+    <!-- Alterar Senha Mestra -->
+    <form onsubmit="changeMasterPassword(event)" class="bg-slate-900 text-white p-4 rounded-3xl shadow-sm flex flex-col gap-3 mt-2">
+      <h3 class="text-sm font-black">Alterar Senha Mestra</h3>
+      <input id="new-master-pass" type="password" required minlength="4" placeholder="Nova senha mestra..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm font-semibold text-white placeholder-slate-400" />
+      <input id="confirm-master-pass" type="password" required minlength="4" placeholder="Confirme a nova senha..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm font-semibold text-white placeholder-slate-400" />
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-sky-500 text-slate-950 font-black text-xs active:scale-95">
+        Salvar Nova Senha Mestra
+      </button>
+    </form>
+  </section>
+
+  <!-- MODAL: SENHA MESTRA DO DONO -->
+  <div id="modal-master-auth" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-4">
+    <form onsubmit="submitMasterPassword(event)" class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl animate-pop flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="inline-block text-[11px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 mb-1">Área Restrita</span>
+          <h3 class="text-xl font-black text-slate-900">Acesso do Administrador</h3>
+        </div>
+        <button type="button" onclick="closeMasterAuthModal()" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+
+      <div>
+        <label class="block text-xs font-extrabold text-slate-700 mb-1">Senha Mestra</label>
+        <input id="master-password-input" type="password" required placeholder="Digite a senha mestra..." class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+      </div>
+
+      <p id="master-auth-error" class="hidden text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-2xl p-3"></p>
+
+      <button id="btn-master-login" type="submit" class="w-full py-3.5 rounded-2xl bg-slate-900 text-white font-extrabold text-sm shadow active:scale-95">
+        Entrar no Painel de Locações
+      </button>
+    </form>
+  </div>
+
   <!-- MODAL DE LICENÇA / CHAVE DE 30 DIAS -->
   <div id="modal-license" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-4">
     <form onsubmit="submitLicenseKey(event)" class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl animate-pop flex flex-col gap-4">
-      <div>
-        <span class="inline-block text-[11px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 mb-2">Acesso por 30 dias</span>
-        <h3 id="license-modal-title" class="text-xl font-black text-slate-900">Ativar Chave de Acesso</h3>
-        <p id="license-modal-desc" class="text-xs text-slate-500 mt-1 leading-relaxed">Digite a chave enviada para liberar o uso por 30 dias a partir da ativação.</p>
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="inline-block text-[11px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 mb-2">Acesso por 30 dias</span>
+          <h3 id="license-modal-title" class="text-xl font-black text-slate-900">Ativar Chave de Acesso</h3>
+          <p id="license-modal-desc" class="text-xs text-slate-500 mt-1 leading-relaxed">Digite a chave enviada para liberar o uso por 30 dias a partir da ativação.</p>
+        </div>
+        <button type="button" id="btn-close-license-modal" onclick="closeLicenseModalIfAllowed()" class="hidden w-9 h-9 shrink-0 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
       </div>
 
       <div>
         <label class="block text-xs font-extrabold text-slate-700 mb-1">Chave de Acesso</label>
-        <input id="license-key-input" type="text" required autocomplete="off" placeholder="Ex: LOC-30D-ABCD" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm font-bold uppercase tracking-wider text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        <input id="license-key-input" type="text" required autocomplete="off" placeholder="Ex: ALUGUEL-30D-01" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm font-bold uppercase tracking-wider text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
       </div>
 
       <p id="license-error-msg" class="hidden text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-2xl p-3"></p>
 
       <button id="btn-submit-license" type="submit" class="w-full py-3.5 rounded-2xl bg-slate-900 text-white font-extrabold text-sm shadow active:scale-95 transition">
         Validar e Liberar (30 dias)
+      </button>
+
+      <button type="button" onclick="openMasterAuthModal()" class="text-[11px] font-bold text-slate-400 hover:text-slate-600 text-center pt-1">
+        Sou o administrador (gerenciar chaves)
+      </button>
+    </form>
+  </div>
+
+  <!-- =========================================================
+       MODAIS
+  ========================================================== -->
+  <div id="modal-qty" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl animate-pop">
+      <div class="flex items-center gap-3.5 mb-5">
+        <img id="modal-prod-img" class="w-16 h-16 rounded-2xl object-cover bg-slate-100 border border-slate-200" />
+        <div>
+          <h3 id="modal-prod-name" class="text-lg font-black text-slate-900 leading-tight">Produto</h3>
+          <p id="modal-prod-price" class="text-sm font-bold text-emerald-600 mt-0.5">R$ 0,00</p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-center gap-6 my-6">
+        <button onclick="changeModalQty(-1)" class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-800 text-2xl font-black active:scale-90">−</button>
+        <span id="modal-qty-value" class="text-4xl font-black text-slate-900 w-12 text-center">1</span>
+        <button onclick="changeModalQty(1)" class="w-14 h-14 rounded-2xl bg-slate-900 text-white text-2xl font-black active:scale-90">+</button>
+      </div>
+
+      <div class="flex gap-2.5">
+        <button onclick="closeQtyModal()" class="flex-1 py-3.5 rounded-2xl bg-slate-100 text-slate-700 font-bold text-sm">Cancelar</button>
+        <button onclick="addProductToCart()" class="flex-2 py-3.5 px-6 rounded-2xl bg-emerald-600 text-white font-extrabold text-base shadow-md active:scale-95">Adicionar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-settings" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl animate-pop">
+      <div class="flex items-center justify-between mb-4 px-1">
+        <h3 class="text-lg font-black text-slate-900">Menu de Gestão</h3>
+        <button onclick="closeSettingsMenu()" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+
+      <div class="flex flex-col gap-2.5">
+        <button onclick="openAdminSection('debtors')" class="w-full p-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-between text-left active:scale-98">
+          <div>
+            <p class="font-extrabold text-amber-950 text-base">📋 Inadimplentes (Fiado)</p>
+            <p class="text-xs text-amber-700">Ver quem falta pagar e dar baixa</p>
+          </div>
+          <span class="text-amber-700 font-bold">→</span>
+        </button>
+
+        <button onclick="openAdminSection('history')" class="w-full p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between text-left active:scale-98">
+          <div>
+            <p class="font-extrabold text-slate-900 text-base">📊 Histórico de Vendas</p>
+            <p class="text-xs text-slate-500">Dividido por mês, totais e exclusão</p>
+          </div>
+          <span class="text-slate-400 font-bold">→</span>
+        </button>
+
+        <button onclick="openAdminSection('products')" class="w-full p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between text-left active:scale-98">
+          <div>
+            <p class="font-extrabold text-slate-900 text-base">📦 Registrar Produtos</p>
+            <p class="text-xs text-slate-500">Cadastrar itens, preços e fotos</p>
+          </div>
+          <span class="text-slate-400 font-bold">→</span>
+        </button>
+
+        <button onclick="openAdminSection('pix')" class="w-full p-4 rounded-2xl bg-teal-50 border border-teal-200 flex items-center justify-between text-left active:scale-98">
+          <div>
+            <p class="font-extrabold text-teal-950 text-base">💠 Configurar Chave PIX</p>
+            <p class="text-xs text-teal-700">Para gerar QR Code na venda Agora</p>
+          </div>
+          <span class="text-teal-700 font-bold">→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-pix" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl text-center animate-pop">
+      <h3 class="text-xl font-black text-slate-900">Pagamento via PIX</h3>
+      <p id="pix-modal-amount" class="text-2xl font-black text-teal-600 mt-1 mb-4">R$ 0,00</p>
+
+      <div id="qrcode-container" class="flex justify-center p-4 bg-white border-2 border-slate-100 rounded-2xl mx-auto w-fit mb-4"></div>
+
+      <button onclick="copyPixCode()" class="w-full py-3 rounded-xl bg-slate-100 text-slate-800 font-bold text-xs mb-3 active:scale-95">
+        📋 Copiar Código PIX Copia e Cola
+      </button>
+
+      <button onclick="closePixModal()" class="w-full py-3.5 rounded-2xl bg-slate-900 text-white font-extrabold text-sm">
+        Fechar
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://appaexghpghvsngsnkfc.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFwcGFleGdocGdodnNuZ3Nua2ZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MjYwMTEsImV4cCI6MjExMjEwMjAxMX0.NjZlBYdwledzBifUiVUWy1sLDx4Oa0e6XknyX69iHR4";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const LICENSE_STORAGE_KEY = "caderneta_locacao_30d_v2";
+    const DEFAULT_MASTER_PASS = "Joao@hotmail1";
+
+    let activeLicense = null;
+    let currentPixConfig = null;
+    let products = [];
+    let sales = [];
+    let cart = [];
+    let saleMode = "agora";
+    let selectedProduct = null;
+    let modalQty = 1;
+    let currentPixPayload = "";
+    let selectedMonthKey = "";
+    let confirmClearAllStep = false;
+
+    const DEFAULT_IMG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='1.5'><rect x='3' y='3' width='18' height='18' rx='4'/><circle cx='8.5' cy='8.5' r='1.5'/><path d='M21 15l-5-5L5 21'/></svg>";
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      const allowed = await ensureLicenseAccess();
+      if (allowed) {
+        await loadAllData();
+      }
+    });
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function formatBRL(val) {
+      return Number(val || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function formatDateBr(isoStr) {
+      if (!isoStr) return "";
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return "";
+      return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
+    }
+
+    function getMonthKey(dateStr) {
+      const d = new Date(dateStr);
+      if (isNaN(d.getTime())) return "0000-00";
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      return `${y}-${m}`;
+    }
+
+    function formatMonthLabel(monthKey) {
+      if (!monthKey || monthKey === "0000-00") return "Sem data";
+      const [y, m] = monthKey.split("-");
+      const d = new Date(Number(y), Number(m) - 1, 1);
+      const raw = d.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+      return raw.charAt(0).toUpperCase() + raw.slice(1);
+    }
+
+    function getActiveLocacaoId() {
+      return (activeLicense && activeLicense.locacao_id) ? activeLicense.locacao_id : "principal";
+    }
+
+    // =========================================================
+    // CONTROLE DE ACESSO POR CHAVE DE 30 DIAS
+    // =========================================================
+    function updateLicenseBadge() {
+      const badge = document.getElementById("license-status-badge");
+      if (!badge) return;
+      if (activeLicense && activeLicense.expira_em) {
+        const expDate = formatDateBr(activeLicense.expira_em);
+        const labelConta = activeLicense.cliente_nome || activeLicense.locacao_id || "Ativo";
+        badge.textContent = `${labelConta} • até ${expDate}`;
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+    }
+
+    function openLicenseLockModal(reasonMsg = "", allowClose = false) {
+      const errEl = document.getElementById("license-error-msg");
+      const titleEl = document.getElementById("license-modal-title");
+      const descEl = document.getElementById("license-modal-desc");
+      const closeBtn = document.getElementById("btn-close-license-modal");
+
+      if (allowClose && activeLicense) {
+        closeBtn.classList.remove("hidden");
+        titleEl.textContent = "Trocar Chave de Acesso";
+        descEl.textContent = `Conta atual: ${activeLicense.cliente_nome || activeLicense.locacao_id} (válida até ${formatDateBr(activeLicense.expira_em)}). Digite outra chave se desejar trocar.`;
+      } else {
+        closeBtn.classList.add("hidden");
+        titleEl.textContent = reasonMsg ? "Acesso Expirado ou Bloqueado" : "Ativar Chave de Acesso";
+        descEl.textContent = reasonMsg
+          ? `${reasonMsg} Insira uma nova chave de 30 dias para continuar.`
+          : "Digite a chave enviada para liberar o uso por 30 dias a partir da ativação.";
+      }
+
+      if (reasonMsg) {
+        errEl.textContent = reasonMsg;
+        errEl.classList.remove("hidden");
+      } else {
+        errEl.classList.add("hidden");
+      }
+
+      document.getElementById("modal-license").classList.remove("hidden");
+      setTimeout(() => document.getElementById("license-key-input").focus(), 60);
+    }
+
+    function closeLicenseModalIfAllowed() {
+      if (activeLicense) {
+        document.getElementById("modal-license").classList.add("hidden");
+      }
+    }
+
+    async function validateLicenseInDb(rawKey, activateIfFirstUse) {
+      const cleanKey = (rawKey || "").trim().toUpperCase();
+      if (!cleanKey) return { ok: false, message: "Informe uma chave válida." };
+
+      const { data, error } = await sb
+        .from("licencas_acesso")
+        .select("*")
+        .eq("chave", cleanKey)
+        .maybeSingle();
+
+      if (error) {
+        return { ok: false, message: "Erro ao consultar licenças no Supabase: " + error.message };
+      }
+      if (!data) {
+        return { ok: false, message: "Chave não encontrada no banco de dados." };
+      }
+      if (data.ativa === false) {
+        return { ok: false, message: "Esta chave foi desativada pelo administrador." };
+      }
+
+      const now = new Date();
+      let expiraEm = data.expira_em ? new Date(data.expira_em) : null;
+
+      if (!expiraEm) {
+        if (!activateIfFirstUse) {
+          return { ok: false, message: "Chave ainda não ativada." };
+        }
+        const ativadaEm = now;
+        expiraEm = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+        const { data: updated, error: updErr } = await sb
+          .from("licencas_acesso")
+          .update({
+            ativada_em: ativadaEm.toISOString(),
+            expira_em: expiraEm.toISOString()
+          })
+          .eq("id", data.id)
+          .select("*")
+          .single();
+
+        if (updErr) {
+          return { ok: false, message: "Erro ao ativar prazo de 30 dias: " + updErr.message };
+        }
+        data.ativada_em = updated.ativada_em;
+        data.expira_em = updated.expira_em;
+        expiraEm = new Date(updated.expira_em);
+      }
+
+      if (now.getTime() >= expiraEm.getTime()) {
+        return {
+          ok: false,
+          message: `Chave expirada em ${formatDateBr(expiraEm.toISOString())}. Solicite uma nova chave.`
+        };
+      }
+
+      return { ok: true, license: data };
+    }
+
+    async function ensureLicenseAccess() {
+      const savedRaw = localStorage.getItem(LICENSE_STORAGE_KEY);
+      if (savedRaw) {
+        try {
+          const parsed = JSON.parse(savedRaw);
+          if (parsed && parsed.chave) {
+            const localExp = parsed.expira_em ? new Date(parsed.expira_em).getTime() : 0;
+            if (localExp && Date.now() >= localExp) {
+              localStorage.removeItem(LICENSE_STORAGE_KEY);
+              activeLicense = null;
+              updateLicenseBadge();
+              openLicenseLockModal(`Seu acesso de 30 dias expirou em ${formatDateBr(parsed.expira_em)}.`, false);
+              return false;
+            }
+
+            const check = await validateLicenseInDb(parsed.chave, false);
+            if (check.ok) {
+              activeLicense = check.license;
+              localStorage.setItem(LICENSE_STORAGE_KEY, JSON.stringify(activeLicense));
+              updateLicenseBadge();
+              return true;
+            }
+
+            if (
+              localExp &&
+              Date.now() < localExp &&
+              !check.message.includes("não encontrada") &&
+              !check.message.includes("desativada") &&
+              !check.message.includes("expirada")
+            ) {
+              activeLicense = parsed;
+              updateLicenseBadge();
+              return true;
+            }
+
+            localStorage.removeItem(LICENSE_STORAGE_KEY);
+            activeLicense = null;
+            updateLicenseBadge();
+            openLicenseLockModal(check.message, false);
+            return false;
+          }
+        } catch (_) {
+          localStorage.removeItem(LICENSE_STORAGE_KEY);
+        }
+      }
+
+      activeLicense = null;
+      updateLicenseBadge();
+      openLicenseLockModal("", false);
+      return false;
+    }
+
+    async function submitLicenseKey(e) {
+      e.preventDefault();
+      const input = document.getElementById("license-key-input");
+      const btn = document.getElementById("btn-submit-license");
+      const errEl = document.getElementById("license-error-msg");
+
+      errEl.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = "Validando...";
+
+      try {
+        const result = await validateLicenseInDb(input.value, true);
+        if (!result.ok) {
+          errEl.textContent = result.message;
+          errEl.classList.remove("hidden");
+          return;
+        }
+
+        activeLicense = result.license;
+        localStorage.setItem(LICENSE_STORAGE_KEY, JSON.stringify(activeLicense));
+        updateLicenseBadge();
+        document.getElementById("modal-license").classList.add("hidden");
+        input.value = "";
+        cart = [];
+        selectedMonthKey = "";
+        showToast(`✅ Acesso liberado até ${formatDateBr(activeLicense.expira_em)}!`);
+        await loadAllData();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Validar e Liberar (30 dias)";
+      }
+    }
+
+    // =========================================================
+    // PAINEL DO DONO (SENHA MESTRA + GERADOR DE CHAVES)
+    // =========================================================
+    async function getStoredMasterPassword() {
+      try {
+        const { data, error } = await sb
+          .from("config_sistema")
+          .select("valor")
+          .eq("chave", "senha_mestra")
+          .maybeSingle();
+        if (!error && data && data.valor) {
+          return data.valor;
+        }
+      } catch (_) {}
+      return DEFAULT_MASTER_PASS;
+    }
+
+    function openMasterAuthModal() {
+      document.getElementById("master-auth-error").classList.add("hidden");
+      document.getElementById("master-password-input").value = "";
+      document.getElementById("modal-master-auth").classList.remove("hidden");
+      setTimeout(() => document.getElementById("master-password-input").focus(), 60);
+    }
+
+    function closeMasterAuthModal() {
+      document.getElementById("modal-master-auth").classList.add("hidden");
+    }
+
+    async function submitMasterPassword(e) {
+      e.preventDefault();
+      const input = document.getElementById("master-password-input").value;
+      const errEl = document.getElementById("master-auth-error");
+      const btn = document.getElementById("btn-master-login");
+
+      btn.disabled = true;
+      btn.textContent = "Verificando...";
+      try {
+        const currentPass = await getStoredMasterPassword();
+        if (input !== currentPass) {
+          errEl.textContent = "Senha mestra incorreta.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+
+        closeMasterAuthModal();
+        document.getElementById("modal-license").classList.add("hidden");
+        hideAllScreens();
+        document.getElementById("screen-master").classList.remove("hidden");
+        fillRandomKey();
+        await loadMasterLicenses();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Entrar no Painel de Locações";
+      }
+    }
+
+    function exitMasterPanel() {
+      hideAllScreens();
+      if (activeLicense) {
+        document.getElementById("screen-home").classList.remove("hidden");
+      } else {
+        openLicenseLockModal("", false);
+      }
+    }
+
+    function fillRandomKey() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "LOC-30D-";
+      for (let i = 0; i < 4; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      document.getElementById("new-lic-key").value = code;
+    }
+
+    async function createNewLicense(e) {
+      e.preventDefault();
+      const cliente_nome = document.getElementById("new-lic-client").value.trim();
+      const locacao_id = document.getElementById("new-lic-locacao").value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "_");
+      const chave = document.getElementById("new-lic-key").value.trim().toUpperCase();
+
+      if (!cliente_nome || !locacao_id || !chave) return;
+
+      try {
+        const { error } = await sb.from("licencas_acesso").insert([
+          {
+            cliente_nome,
+            locacao_id,
+            chave,
+            ativa: true
+          }
+        ]);
+        if (error) throw error;
+
+        document.getElementById("new-lic-client").value = "";
+        document.getElementById("new-lic-locacao").value = "";
+        fillRandomKey();
+        await loadMasterLicenses();
+        showToast(`✅ Chave ${chave} criada!`);
+      } catch (err) {
+        console.error(err);
+        showToast("Erro ao criar chave (verifique se o código já existe).");
+      }
+    }
+
+    async function loadMasterLicenses() {
+      const list = document.getElementById("master-licenses-list");
+      list.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Carregando chaves...</p>`;
+
+      try {
+        const { data, error } = await sb
+          .from("licencas_acesso")
+          .select("*")
+          .order("criada_em", { ascending: false });
+
+        if (error) throw error;
+        if (!data || !data.length) {
+          list.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Nenhuma chave cadastrada.</p>`;
+          return;
+        }
+
+        const now = Date.now();
+        list.innerHTML = data.map(lic => {
+          const expTime = lic.expira_em ? new Date(lic.expira_em).getTime() : null;
+          let statusBadge = "";
+          if (!lic.ativa) {
+            statusBadge = `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-red-100 text-red-700">Bloqueada</span>`;
+          } else if (!expTime) {
+            statusBadge = `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">Aguardando 1º uso</span>`;
+          } else if (now >= expTime) {
+            statusBadge = `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Expirada (${formatDateBr(lic.expira_em)})</span>`;
+          } else {
+            statusBadge = `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Ativa até ${formatDateBr(lic.expira_em)}</span>`;
+          }
+
+          return `
+            <div class="bg-white p-3.5 rounded-2xl border border-slate-200 flex flex-col gap-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <p class="font-black text-slate-900 text-sm">${lic.cliente_nome || "Sem nome"}</p>
+                  <p class="text-xs font-extrabold text-sky-700 tracking-wide mt-0.5">${lic.chave}</p>
+                  <p class="text-[11px] text-slate-400">Conta: <strong>${lic.locacao_id}</strong></p>
+                </div>
+                ${statusBadge}
+              </div>
+
+              <div class="flex gap-1.5 flex-wrap pt-1 border-t border-slate-100">
+                <button onclick="copyText('${lic.chave}')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-[11px] font-bold active:scale-95">
+                  Copiar Chave
+                </button>
+                <button onclick="renewLicense30Days('${lic.id}')" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 text-[11px] font-extrabold active:scale-95">
+                  +30 dias
+                </button>
+                <button onclick="toggleLicenseActive('${lic.id}', ${!lic.ativa})" class="px-2.5 py-1.5 rounded-xl ${lic.ativa ? "bg-amber-50 text-amber-700" : "bg-sky-50 text-sky-700"} text-[11px] font-extrabold active:scale-95">
+                  ${lic.ativa ? "Bloquear" : "Desbloquear"}
+                </button>
+                <button onclick="deleteLicense('${lic.id}')" class="px-2.5 py-1.5 rounded-xl bg-red-50 text-red-600 text-[11px] font-bold active:scale-95">
+                  Excluir
+                </button>
+              </div>
+            </div>`;
+        }).join("");
+      } catch (err) {
+        console.error(err);
+        list.innerHTML = `<p class="text-xs text-red-600 text-center py-4">Erro ao carregar licenças.</p>`;
+      }
+    }
+
+    function copyText(txt) {
+      navigator.clipboard.writeText(txt);
+      showToast(`Copiado: ${txt}`);
+    }
+
+    async function renewLicense30Days(id) {
+      const now = new Date();
+      const newExp = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+      try {
+        const { error } = await sb
+          .from("licencas_acesso")
+          .update({
+            ativa: true,
+            ativada_em: now.toISOString(),
+            expira_em: newExp.toISOString()
+          })
+          .eq("id", id);
+        if (error) throw error;
+        await loadMasterLicenses();
+        showToast(`✅ Renovado até ${formatDateBr(newExp.toISOString())}!`);
+      } catch (err) {
+        console.error(err);
+        showToast("Erro ao renovar licença.");
+      }
+    }
+
+    async function toggleLicenseActive(id, newStatus) {
+      try {
+        const { error } = await sb
+          .from("licencas_acesso")
+          .update({ ativa: newStatus })
+          .eq("id", id);
+        if (error) throw error;
+        await loadMasterLicenses();
+        showToast(newStatus ? "✅ Chave desbloqueada!" : "🔒 Chave bloqueada!");
+      } catch (err) {
+        console.error(err);
+        showToast("Erro ao atualizar status.");
+      }
+    }
+
+    async function deleteLicense(id) {
+      if (!confirm("Excluir esta chave de acesso?")) return;
+      try {
+        const { error } = await sb.from("licencas_acesso").delete().eq("id", id);
+        if (error) throw error;
+        await loadMasterLicenses();
+        showToast("Chave excluída.");
+      } catch (err) {
+        console.error(err);
+        showToast("Erro ao excluir chave.");
+      }
+    }
+
+    async function changeMasterPassword(e) {
+      e.preventDefault();
+      const p1 = document.getElementById("new-master-pass").value.trim();
+      const p2 = document.getElementById("confirm-master-pass").value.trim();
+      if (p1 !== p2) {
+        showToast("⚠️ As senhas não coincidem!");
+        return;
+      }
+
+      try {
+        const { error } = await sb
+          .from("config_sistema")
+          .upsert({ chave: "senha_mestra", valor: p1, atualizado_em: new Date().toISOString() });
+        if (error) throw error;
+
+        document.getElementById("new-master-pass").value = "";
+        document.getElementById("confirm-master-pass").value = "";
+        showToast("✅ Senha mestra alterada com sucesso!");
+      } catch (err) {
+        console.error(err);
+        showToast("Erro ao salvar nova senha mestra (confira a tabela config_sistema).");
+      }
+    }
+
+    // =========================================================
+    // CARREGAMENTO ISOLADO POR LOCACAO_ID
+    // =========================================================
+    async function loadAllData() {
+      const dot = document.getElementById("status-dot");
+      const txt = document.getElementById("status-text");
+      const locId = getActiveLocacaoId();
+
+      try {
+        const [prodRes, salesRes, pixRes] = await Promise.all([
+          sb.from("produtos").select("*").eq("locacao_id", locId).order("nome", { ascending: true }),
+          sb.from("vendas").select("*").eq("locacao_id", locId).order("data_venda", { ascending: false }),
+          sb.from("config_pix").select("*").eq("locacao_id", locId).maybeSingle()
+        ]);
+
+        if (prodRes.error) throw prodRes.error;
+        if (salesRes.error) throw salesRes.error;
+
+        products = prodRes.data || [];
+        sales = salesRes.data || [];
+        currentPixConfig = (!pixRes.error && pixRes.data)
+          ? { key: pixRes.data.chave_pix, name: pixRes.data.nome_recebedor, city: pixRes.data.cidade }
+          : null;
+
+        dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500";
+        txt.textContent = "Nuvem Conectada";
+      } catch (err) {
+        console.error(err);
+        dot.className = "w-2.5 h-2.5 rounded-full bg-red-500";
+        txt.textContent = "Erro na Nuvem";
+        showToast("Verifique se as tabelas foram criadas no Supabase.");
+      }
+    }
+
+    function hideAllScreens() {
+      ["screen-home", "screen-catalog", "screen-checkout", "screen-admin", "screen-master"].forEach(id => {
+        document.getElementById(id).classList.add("hidden");
+      });
+    }
+
+    function goHome() {
+      hideAllScreens();
+      document.getElementById("screen-home").classList.remove("hidden");
+      cart = [];
+    }
+
+    async function startSale(mode) {
+      if (!(await ensureLicenseAccess())) return;
+      saleMode = mode;
+      cart = [];
+      updateCartBar();
+
+      const badge = document.getElementById("sale-mode-badge");
+      if (mode === "agora") {
+        badge.textContent = "Venda: AGORA (Pago)";
+        badge.className = "px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-800";
+      } else {
+        badge.textContent = "Venda: DEPOIS (Fiado)";
+        badge.className = "px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800";
+      }
+
+      renderCatalog();
+      hideAllScreens();
+      document.getElementById("screen-catalog").classList.remove("hidden");
+    }
+
+    function backToCatalog() {
+      hideAllScreens();
+      document.getElementById("screen-catalog").classList.remove("hidden");
+    }
+
+    function renderCatalog() {
+      const grid = document.getElementById("catalog-grid");
+      if (!products.length) {
+        grid.innerHTML = `
+          <div class="col-span-2 bg-white rounded-3xl p-8 text-center border border-slate-200">
+            <p class="text-slate-600 font-bold mb-3">Nenhum produto cadastrado ainda.</p>
+            <button onclick="openAdminSection('products')" class="px-5 py-3 rounded-2xl bg-slate-900 text-white text-sm font-extrabold">Cadastrar Produtos</button>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = products.map(p => {
+        const inCart = cart.find(item => item.id === p.id);
+        const qtyBadge = inCart ? `<span class="absolute top-2.5 right-2.5 bg-slate-900 text-white text-xs font-black px-2.5 py-1 rounded-full shadow">${inCart.qty}x</span>` : "";
+        return `
+          <button onclick="openQtyModal('${p.id}')" class="relative bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden flex flex-col text-left active:scale-95 transition">
+            ${qtyBadge}
+            <div class="w-full h-36 bg-slate-100 overflow-hidden">
+              <img src="${p.foto_url || DEFAULT_IMG}" alt="${p.nome}" class="w-full h-full object-cover" onerror="this.src='${DEFAULT_IMG}'" />
+            </div>
+            <div class="p-3.5 flex-1 flex flex-col justify-between">
+              <p class="font-extrabold text-slate-900 text-base leading-snug line-clamp-2">${p.nome}</p>
+              <p class="text-base font-black text-emerald-600 mt-1.5">${formatBRL(p.preco)}</p>
+            </div>
+          </button>`;
+      }).join("");
+    }
+
+    function openQtyModal(productId) {
+      selectedProduct = products.find(p => p.id === productId);
+      if (!selectedProduct) return;
+
+      const existing = cart.find(i => i.id === productId);
+      modalQty = existing ? existing.qty : 1;
+
+      document.getElementById("modal-prod-img").src = selectedProduct.foto_url || DEFAULT_IMG;
+      document.getElementById("modal-prod-name").textContent = selectedProduct.nome;
+      document.getElementById("modal-prod-price").textContent = formatBRL(selectedProduct.preco);
+      document.getElementById("modal-qty-value").textContent = modalQty;
+
+      document.getElementById("modal-qty").classList.remove("hidden");
+    }
+
+    function closeQtyModal() {
+      document.getElementById("modal-qty").classList.add("hidden");
+      selectedProduct = null;
+    }
+
+    function changeModalQty(delta) {
+      modalQty = Math.max(1, modalQty + delta);
+      document.getElementById("modal-qty-value").textContent = modalQty;
+    }
+
+    function addProductToCart() {
+      if (!selectedProduct) return;
+      const idx = cart.findIndex(i => i.id === selectedProduct.id);
+      if (idx >= 0) {
+        cart[idx].qty = modalQty;
+      } else {
+        cart.push({
+          id: selectedProduct.id,
+          nome: selectedProduct.nome,
+          preco: Number(selectedProduct.preco),
+          qty: modalQty
+        });
+      }
+      closeQtyModal();
+      updateCartBar();
+      renderCatalog();
+      showToast("Adicionado ao pedido!");
+    }
+
+    function updateCartBar() {
+      const totalItems = cart.reduce((acc, i) => acc + i.qty, 0);
+      const totalVal = cart.reduce((acc, i) => acc + (i.preco * i.qty), 0);
+
+      document.getElementById("cart-count").textContent = totalItems;
+      document.getElementById("cart-total").textContent = formatBRL(totalVal);
+      document.getElementById("btn-go-checkout").disabled = totalItems === 0;
+    }
+
+    function goToCheckout() {
+      if (!cart.length) return;
+
+      const modeLabel = document.getElementById("checkout-mode-label");
+      const depoisBox = document.getElementById("checkout-depois-box");
+      const agoraBox = document.getElementById("checkout-agora-box");
+
+      if (saleMode === "agora") {
+        modeLabel.textContent = "PAGAMENTO AGORA";
+        modeLabel.className = "text-xs font-extrabold uppercase px-3 py-1 rounded-full bg-emerald-100 text-emerald-800";
+        agoraBox.classList.remove("hidden");
+        depoisBox.classList.add("hidden");
+      } else {
+        modeLabel.textContent = "PAGAR DEPOIS (FIADO)";
+        modeLabel.className = "text-xs font-extrabold uppercase px-3 py-1 rounded-full bg-amber-100 text-amber-800";
+        depoisBox.classList.remove("hidden");
+        agoraBox.classList.add("hidden");
+        document.getElementById("client-name-input").value = "";
+        renderClientChips();
+      }
+
+      const list = document.getElementById("checkout-items-list");
+      list.innerHTML = cart.map(item => `
+        <div class="py-3 flex items-center justify-between gap-2">
+          <div>
+            <p class="font-extrabold text-slate-900 text-base">${item.qty}x ${item.nome}</p>
+            <p class="text-xs text-slate-400">${formatBRL(item.preco)} cada</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="font-black text-slate-800 text-base">${formatBRL(item.preco * item.qty)}</span>
+            <button onclick="removeFromCheckout('${item.id}')" class="text-red-500 text-xs font-bold px-2 py-1 rounded-lg bg-red-50">Remover</button>
+          </div>
+        </div>
+      `).join("");
+
+      const total = cart.reduce((acc, i) => acc + (i.preco * i.qty), 0);
+      document.getElementById("checkout-total-value").textContent = formatBRL(total);
+
+      hideAllScreens();
+      document.getElementById("screen-checkout").classList.remove("hidden");
+    }
+
+    function removeFromCheckout(id) {
+      cart = cart.filter(i => i.id !== id);
+      updateCartBar();
+      if (!cart.length) {
+        backToCatalog();
+        renderCatalog();
+      } else {
+        goToCheckout();
+      }
+    }
+
+    function renderClientChips() {
+      const uniqueClients = [...new Set(
+        sales
+          .map(s => (s.cliente_nome || "").trim())
+          .filter(n => n && n.toLowerCase() !== "venda rápida")
+      )];
+
+      const wrapper = document.getElementById("saved-clients-wrapper");
+      const chips = document.getElementById("saved-clients-chips");
+
+      if (!uniqueClients.length) {
+        wrapper.classList.add("hidden");
+        return;
+      }
+
+      wrapper.classList.remove("hidden");
+      chips.innerHTML = uniqueClients.slice(0, 12).map(name => `
+        <button type="button" onclick="selectClientName('${name.replace(/'/g, "\'")}')" class="px-3 py-1.5 rounded-full bg-white border border-amber-300 text-xs font-extrabold text-amber-900 active:scale-95">
+          ${name}
+        </button>
+      `).join("");
+    }
+
+    function selectClientName(name) {
+      document.getElementById("client-name-input").value = name;
+    }
+
+    async function confirmSale() {
+      if (!(await ensureLicenseAccess())) return;
+
+      const isPaid = saleMode === "agora";
+      let clientName = "Venda Rápida";
+
+      if (!isPaid) {
+        clientName = document.getElementById("client-name-input").value.trim();
+        if (!clientName) {
+          showToast("⚠️ Digite o nome do cliente para salvar no fiado!");
+          document.getElementById("client-name-input").focus();
+          return;
+        }
+      }
+
+      const btn = document.getElementById("btn-confirm-sale");
+      btn.disabled = true;
+      btn.textContent = "Salvando...";
+
+      const nowIso = new Date().toISOString();
+      const locId = getActiveLocacaoId();
+      const rows = cart.map(item => ({
+        locacao_id: locId,
+        cliente_nome: clientName,
+        produto_id: item.id,
+        produto_nome: item.nome,
+        quantidade: item.qty,
+        valor_total: Number((item.preco * item.qty).toFixed(2)),
+        pago: isPaid,
+        data_venda: nowIso,
+        data_pagamento: isPaid ? nowIso : null
+      }));
+
+      try {
+        const { error } = await sb.from("vendas").insert(rows);
+        if (error) throw error;
+
+        await loadAllData();
+        showToast(isPaid ? "✅ Venda paga registrada!" : `✅ Fiado registrado para ${clientName}!`);
+        goHome();
+      } catch (err) {
+        console.error(err);
+        showToast("Erro ao salvar venda na nuvem.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Registrar Venda";
+      }
+    }
+
+    function openPixModal() {
+      if (!currentPixConfig || !currentPixConfig.key) {
+        showToast("⚠️ Cadastre sua chave PIX primeiro na engrenagem!");
+        return;
+      }
+
+      const total = cart.reduce((acc, i) => acc + (i.preco * i.qty), 0);
+      currentPixPayload = buildPixPayload(currentPixConfig.key, currentPixConfig.name, currentPixConfig.city, total);
+
+      document.getElementById("pix-modal-amount").textContent = formatBRL(total);
+      const container = document.getElementById("qrcode-container");
+      container.innerHTML = "";
+      new QRCode(container, {
+        text: currentPixPayload,
+        width: 210,
+        height: 210,
+        colorDark: "#0f172a",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.M
+      });
+
+      document.getElementById("modal-pix").classList.remove("hidden");
+    }
+
+    function closePixModal() {
+      document.getElementById("modal-pix").classList.add("hidden");
+    }
+
+    function copyPixCode() {
+      if (!currentPixPayload) return;
+      navigator.clipboard.writeText(currentPixPayload);
+      showToast("Código PIX copiado!");
+    }
+
+    function buildPixPayload(key, merchantName, merchantCity, amount) {
+      const formatField = (id, val) => id + String(val.length).padStart(2, "0") + val;
+      const cleanStr = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-zA-Z0-9 ]/g, "").trim();
+
+      const name = cleanStr(merchantName || "VENDEDOR").substring(0, 25) || "VENDEDOR";
+      const city = cleanStr(merchantCity || "SAO PAULO").substring(0, 15) || "SAO PAULO";
+      const amountStr = Number(amount).toFixed(2);
+
+      const gui = formatField("00", "br.gov.bcb.pix");
+      const keyField = formatField("01", key.trim());
+      const merchantAccountInfo = formatField("26", gui + keyField);
+
+      let payload =
+        formatField("00", "01") +
+        merchantAccountInfo +
+        formatField("52", "0000") +
+        formatField("53", "986") +
+        formatField("54", amountStr) +
+        formatField("58", "BR") +
+        formatField("59", name) +
+        formatField("60", city) +
+        formatField("62", formatField("05", "***")) +
+        "6304";
+
+      let crc = 0xFFFF;
+      for (let i = 0; i < payload.length; i++) {
+        crc ^= payload.charCodeAt(i) << 8;
+        for (let j = 0; j < 8; j++) {
+          crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+        }
+      }
+      const crcHex = (crc & 0xFFFF).toString(16).toUpperCase().padStart(4, "0");
+      return payload + crcHex;
+    }
+
+    async function openSettingsMenu() {
+      if (!(await ensureLicenseAccess())) return;
+      document.getElementById("modal-settings").classList.remove("hidden");
+    }
+
+    function closeSettingsMenu() {
+      document.getElementById("modal-settings").classList.add("hidden");
+    }
+
+    async function openAdminSection(section) {
+      closeSettingsMenu();
+      confirmClearAllStep = false;
+      await loadAllData();
+
+      hideAllScreens();
+      document.getElementById("screen-admin").classList.remove("hidden");
+      ["admin-debtors", "admin-history", "admin-products", "admin-pix"].forEach(id => {
+        document.getElementById(id).classList.add("hidden");
+      });
+
+      if (section === "debtors") {
+        document.getElementById("admin-title").textContent = "Inadimplentes";
+        document.getElementById("admin-debtors").classList.remove("hidden");
+        renderDebtors();
+      } else if (section === "history") {
+        document.getElementById("admin-title").textContent = "Histórico de Vendas";
+        document.getElementById("admin-history").classList.remove("hidden");
+        renderHistoryByMonth();
+      } else if (section === "products") {
+        document.getElementById("admin-title").textContent = "Produtos e Fotos";
+        document.getElementById("admin-products").classList.remove("hidden");
+        renderAdminProducts();
+      } else if (section === "pix") {
+        document.getElementById("admin-title").textContent = "Chave PIX";
+        document.getElementById("admin-pix").classList.remove("hidden");
+        document.getElementById("pix-key-input").value = (currentPixConfig && currentPixConfig.key) || "";
+        document.getElementById("pix-name-input").value = (currentPixConfig && currentPixConfig.name) || "";
+        document.getElementById("pix-city-input").value = (currentPixConfig && currentPixConfig.city) || "";
+      }
+    }
+
+    function renderDebtors() {
+      const unpaid = sales.filter(s => !s.pago);
+      const totalPending = unpaid.reduce((acc, s) => acc + Number(s.valor_total), 0);
+
+      document.getElementById("debtors-total-amount").textContent = formatBRL(totalPending);
+      document.getElementById("debtors-count-badge").textContent = `${unpaid.length} pendente(s)`;
+
+      const list = document.getElementById("debtors-list");
+      if (!unpaid.length) {
+        list.innerHTML = `<div class="bg-white rounded-3xl p-8 text-center border border-slate-200 text-slate-500 font-bold">Nenhum pagamento pendente! 🎉</div>`;
+        return;
+      }
+
+      list.innerHTML = unpaid.map(s => {
+        const dt = new Date(s.data_venda).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+        return `
+          <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-sm flex items-center justify-between gap-3">
+            <div>
+              <p class="font-black text-slate-900 text-base">${s.cliente_nome}</p>
+              <p class="text-sm font-semibold text-slate-600">${s.quantidade}x ${s.produto_nome}</p>
+              <p class="text-xs text-slate-400 mt-0.5">${dt} • <strong class="text-amber-600">${formatBRL(s.valor_total)}</strong></p>
+            </div>
+            <button onclick="markAsPaid('${s.id}')" class="px-4 py-3 rounded-2xl bg-emerald-600 text-white font-extrabold text-xs shadow active:scale-95">
+              Dar Baixa
+            </button>
+          </div>`;
+      }).join("");
+    }
+
+    async function markAsPaid(saleId) {
+      try {
+        const { error } = await sb
+          .from("vendas")
+          .update({ pago: true, data_pagamento: new Date().toISOString() })
+          .eq("id", saleId)
+          .eq("locacao_id", getActiveLocacaoId());
+        if (error) throw error;
+
+        await loadAllData();
+        renderDebtors();
+        showToast("✅ Pagamento registrado!");
+      } catch (err) {
+        console.error(err);
+        showToast("Erro ao atualizar pagamento.");
+      }
+    }
+
+    // --- Histórico por Mês + Apagar Específica ou Tudo ---
+    function renderHistoryByMonth() {
+      confirmClearAllStep = false;
+      const clearBtn = document.getElementById("btn-clear-all-history");
+      clearBtn.textContent = "Apagar histórico todo";
+      clearBtn.className = "px-3 py-1.5 rounded-xl bg-red-600 text-white text-xs font-extrabold active:scale-95 transition";
+
+      const tabsContainer = document.getElementById("month-tabs");
+      const list = document.getElementById("history-list");
+
+      if (!sales.length) {
+        tabsContainer.innerHTML = `<span class="text-xs text-slate-400 font-semibold">Nenhum mês registrado</span>`;
+        document.getElementById("hist-total").textContent = formatBRL(0);
+        document.getElementById("hist-paid").textContent = formatBRL(0);
+        document.getElementById("hist-pending").textContent = formatBRL(0);
+        clearBtn.disabled = true;
+        clearBtn.classList.add("opacity-40");
+        list.innerHTML = `<div class="bg-white rounded-3xl p-8 text-center border border-slate-200 text-slate-500 font-bold">Nenhuma venda no histórico.</div>`;
+        return;
+      }
+
+      clearBtn.disabled = false;
+      clearBtn.classList.remove("opacity-40");
+
+      const months = [...new Set(sales.map(s => getMonthKey(s.data_venda)))].sort((a, b) => b.localeCompare(a));
+      if (!months.includes(selectedMonthKey)) {
+        selectedMonthKey = months[0];
+      }
+
+      tabsContainer.innerHTML = months.map(mKey => {
+        const active = mKey === selectedMonthKey;
+        return `
+          <button onclick="selectMonth('${mKey}')" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold border transition ${
+            active
+              ? "bg-slate-900 text-white border-slate-900 shadow-sm"
+              : "bg-white text-slate-700 border-slate-200"
+          }">
+            ${formatMonthLabel(mKey)}
+          </button>`;
+      }).join("");
+
+      const monthSales = sales.filter(s => getMonthKey(s.data_venda) === selectedMonthKey);
+      const total = monthSales.reduce((acc, s) => acc + Number(s.valor_total), 0);
+      const paid = monthSales.filter(s => s.pago).reduce((acc, s) => acc + Number(s.valor_total), 0);
+      const pending = total - paid;
+
+      document.getElementById("hist-total").textContent = formatBRL(total);
+      document.getElementById("hist-paid").textContent = formatBRL(paid);
+      document.getElementById("hist-pending").textContent = formatBRL(pending);
+
+      list.innerHTML = monthSales.map(s => {
+        const dt = new Date(s.data_venda).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+        const statusTag = s.pago
+          ? `<span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Pago</span>`
+          : `<span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Fiado</span>`;
+
+        return `
+          <div class="bg-white p-3.5 rounded-2xl border border-slate-200 flex items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <p class="font-extrabold text-slate-900 text-sm">${s.quantidade}x ${s.produto_nome}</p>
+                ${statusTag}
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">${s.cliente_nome} • ${dt}</p>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <p class="font-black text-slate-900 text-sm">${formatBRL(s.valor_total)}</p>
+              <button onclick="deleteSingleSale('${s.id}')" title="Apagar esta venda" class="px-2.5 py-1.5 rounded-xl bg-red-50 text-red-600 text-xs font-extrabold active:scale-95">
+                Apagar
+              </button>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function selectMonth(mKey) {
+      selectedMonthKey = mKey;
+      renderHistoryByMonth();
+    }
+
+    async function deleteSingleSale(saleId) {
+      try {
+        const { error } = await sb
+          .from("vendas")
+          .delete()
+          .eq("id", saleId)
+          .eq("locacao_id", getActiveLocacaoId());
+        if (error) throw error;
+
+        await loadAllData();
+        renderHistoryByMonth();
+        showToast("🗑️ Venda removida do histórico.");
+      } catch (err) {
+        console.error(err);
+        showToast("Erro ao apagar venda.");
+      }
+    }
+
+    async function clearAllHistory() {
+      const btn = document.getElementById("btn-clear-all-history");
+      if (!confirmClearAllStep) {
+        confirmClearAllStep = true;
+        btn.textContent = "Confirmar: apagar tudo?";
+        btn.className = "px-3 py-1.5 rounded-xl bg-red-800 text-white text-xs font-black animate-pulse";
+        setTimeout(() => {
+          if (confirmClearAllStep) {
+            confirmClearAllStep = false;
+            btn.textContent = "Apagar histórico todo";
+            btn.className = "px-3 py-1.5 rounded-xl bg-red-600 text-white text-xs font-extrabold active:scale-95 transition";
+          }
+        }, 4000);
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Apagando...";
+      try {
+        const { error } = await sb
+          .from("vendas")
+          .delete()
+          .eq("locacao_id", getActiveLocacaoId());
+        if (error) throw error;
+
+        confirmClearAllStep = false;
+        selectedMonthKey = "";
+        await loadAllData();
+        renderHistoryByMonth();
+        showToast("🗑️ Todo o histórico foi apagado.");
+      } catch (err) {
+        console.error(err);
+        showToast("Erro ao apagar histórico.");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // --- Produtos e Fotos ---
+    function handleImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const MAX_SIZE = 400;
+          let w = img.width;
+          let h = img.height;
+          if (w > h && w > MAX_SIZE) { h *= MAX_SIZE / w; w = MAX_SIZE; }
+          else if (h > MAX_SIZE) { w *= MAX_SIZE / h; h = MAX_SIZE; }
+
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          const compressedBase64 = canvas.toDataURL("image/jpeg", 0.72);
+
+          document.getElementById("prod-photo-url").value = compressedBase64;
+          const prev = document.getElementById("prod-preview");
+          prev.src = compressedBase64;
+          prev.classList.remove("hidden");
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function saveProduct(e) {
+      e.preventDefault();
+      const id = document.getElementById("prod-id").value;
+      const nome = document.getElementById("prod-name").value.trim();
+      const preco = parseFloat(document.getElementById("prod-price").value);
+      const foto_url = document.getElementById("prod-photo-url").value.trim() || null;
+      const locId = getActiveLocacaoId();
+
+      try {
+        if (id) {
+          const { error } = await sb
+            .from("produtos")
+            .update({ nome, preco, foto_url })
+            .eq("id", id)
+            .eq("locacao_id", locId);
+          if (error) throw error;
+          showToast("✅ Produto atualizado!");
+        } else {
+          const { error } = await sb
+            .from("produtos")
+            .insert([{ locacao_id: locId, nome, preco, foto_url }]);
+          if (error) throw error;
+          showToast("✅ Produto cadastrado!");
+        }
+        resetProductForm();
+        await loadAllData();
+        renderAdminProducts();
+      } catch (err) {
+        console.error(err);
+        showToast("Erro ao salvar produto.");
+      }
+    }
+
+    function editProduct(id) {
+      const p = products.find(item => item.id === id);
+      if (!p) return;
+      document.getElementById("prod-form-title").textContent = "Editar Produto";
+      document.getElementById("prod-id").value = p.id;
+      document.getElementById("prod-name").value = p.nome;
+      document.getElementById("prod-price").value = p.preco;
+      document.getElementById("prod-photo-url").value = p.foto_url || "";
+      document.getElementById("btn-cancel-edit").classList.remove("hidden");
+
+      const prev = document.getElementById("prod-preview");
+      if (p.foto_url) {
+        prev.src = p.foto_url;
+        prev.classList.remove("hidden");
+      } else {
+        prev.classList.add("hidden");
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetProductForm() {
+      document.getElementById("prod-form-title").textContent = "Novo Produto";
+      document.getElementById("prod-id").value = "";
+      document.getElementById("prod-name").value = "";
+      document.getElementById("prod-price").value = "";
+      document.getElementById("prod-photo-url").value = "";
+      document.getElementById("prod-preview").classList.add("hidden");
+      document.getElementById("btn-cancel-edit").classList.add("hidden");
+    }
+
+    async function deleteProduct(id) {
+      if (!confirm("Excluir este produto?")) return;
+      try {
+        const { error } = await sb
+          .from("produtos")
+          .delete()
+          .eq("id", id)
+          .eq("locacao_id", getActiveLocacaoId());
+        if (error) throw error;
+        await loadAllData();
+        renderAdminProducts();
+        showToast("Produto excluído.");
+      } catch (err) {
+        console.error(err);
+        showToast("Não foi possível excluir (pode ter vendas vinculadas).");
+      }
+    }
+
+    function renderAdminProducts() {
+      const list = document.getElementById("admin-products-list");
+      if (!products.length) {
+        list.innerHTML = `<p class="text-center text-sm text-slate-400 py-4">Nenhum produto cadastrado.</p>`;
+        return;
+      }
+
+      list.innerHTML = products.map(p => `
+        <div class="bg-white p-3 rounded-2xl border border-slate-200 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <img src="${p.foto_url || DEFAULT_IMG}" class="w-12 h-12 rounded-xl object-cover bg-slate-100" onerror="this.src='${DEFAULT_IMG}'" />
+            <div>
+              <p class="font-extrabold text-slate-900 text-sm">${p.nome}</p>
+              <p class="text-xs font-bold text-emerald-600">${formatBRL(p.preco)}</p>
+            </div>
+          </div>
+          <div class="flex gap-1.5">
+            <button onclick="editProduct('${p.id}')" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Editar</button>
+            <button onclick="deleteProduct('${p.id}')" class="px-3 py-2 rounded-xl bg-red-50 text-red-600 text-xs font-bold">Excluir</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function savePixSettings(e) {
+      e.preventDefault();
+      const locId = getActiveLocacaoId();
+      const chave_pix = document.getElementById("pix-key-input").value.trim();
+      const nome_recebedor = document.getElementById("pix-name-input").value.trim();
+      const cidade = document.getElementById("pix-city-input").value.trim();
+
+      try {
+        const { error } = await sb
+          .from("config_pix")
+          .upsert({
+            locacao_id: locId,
+            chave_pix,
+            nome_recebedor,
+            cidade,
+            atualizado_em: new Date().toISOString()
+          });
+        if (error) throw error;
+
+        currentPixConfig = { key: chave_pix, name: nome_recebedor, city: cidade };
+        showToast("✅ Chave PIX salva na conta!");
+        goHome();
+      } catch (err) {
+        console.error(err);
+        showToast("Erro ao salvar chave PIX na nuvem.");
+      }
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 16px); }
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.18s ease-out forwards; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col select-none">
+
+  <!-- TOAST DE NOTIFICAÇÃO -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-medium text-center max-w-[90vw]"></div>
+
+  <!-- =========================================================
+       TELA 1: INÍCIO (FORMA DE VENDA + ENGRENAGEM)
+  ========================================================== -->
+  <section id="screen-home" class="flex-1 flex flex-col justify-between p-6 max-w-md mx-auto w-full">
+    <header class="flex items-center justify-between pt-2 gap-2">
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-full shadow-sm border border-slate-200/80">
+          <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="status-text" class="text-xs font-semibold text-slate-600">Conectando...</span>
+        </div>
+        <span id="license-status-badge" onclick="openLicenseLockModal('', true)" title="Trocar chave de acesso" class="hidden cursor-pointer text-[11px] font-bold px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200 active:scale-95"></span>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="openMasterAuthModal()" aria-label="Gestão de Licenças" title="Painel do Dono (Licenças)" class="w-10 h-12 rounded-2xl bg-slate-100 border border-slate-200/80 flex items-center justify-center text-slate-500 active:scale-95 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </button>
+
+        <button onclick="openSettingsMenu()" aria-label="Configurações" class="w-12 h-12 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-center text-slate-700 active:scale-95 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="my-auto py-8 flex flex-col items-center w-full">
+      <h1 class="text-2xl font-extrabold text-slate-800 tracking-tight mb-8 text-center">Forma de Venda</h1>
+
+      <div class="w-full flex flex-col gap-5">
+        <button onclick="startSale('agora')" class="w-full h-36 rounded-3xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] transition shadow-lg shadow-emerald-600/25 flex flex-col items-center justify-center text-white px-6">
+          <span class="text-3xl font-black tracking-wide uppercase">AGORA</span>
+          <span class="text-sm font-medium text-emerald-100 mt-1">Pagamento na hora / PIX</span>
+        </button>
+
+        <button onclick="startSale('depois')" class="w-full h-36 rounded-3xl bg-amber-500 hover:bg-amber-600 active:scale-[0.98] transition shadow-lg shadow-amber-500/25 flex flex-col items-center justify-center text-white px-6">
+          <span class="text-3xl font-black tracking-wide uppercase">DEPOIS</span>
+          <span class="text-sm font-medium text-amber-50 mt-1">Anotar no fiado</span>
+        </button>
+      </div>
+    </main>
+
+    <div class="h-4"></div>
+  </section>
+
+  <!-- =========================================================
+       TELA 2: CATÁLOGO DE PRODUTOS (ÍCONES GRANDES)
+  ========================================================== -->
+  <section id="screen-catalog" class="hidden flex-1 flex flex-col max-w-md mx-auto w-full pb-28">
+    <header class="sticky top-0 z-20 bg-slate-50/95 backdrop-blur border-b border-slate-200 px-4 py-3.5 flex items-center justify-between">
+      <button onclick="goHome()" class="flex items-center gap-1.5 text-slate-700 font-bold text-sm bg-white px-3.5 py-2 rounded-xl border border-slate-200 active:scale-95">
+        <span>←</span> Início
+      </button>
+      <div id="sale-mode-badge" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider"></div>
+    </header>
+
+    <div class="p-4">
+      <p class="text-sm font-semibold text-slate-500 mb-3">Toque no produto para adicionar:</p>
+      <div id="catalog-grid" class="grid grid-cols-2 gap-3.5"></div>
+    </div>
+
+    <div class="fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 p-4 safe-bottom shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+      <div class="max-w-md mx-auto flex items-center justify-between gap-3">
+        <div>
+          <p class="text-xs font-semibold text-slate-500"><span id="cart-count">0</span> item(ns)</p>
+          <p id="cart-total" class="text-xl font-black text-slate-900">R$ 0,00</p>
+        </div>
+        <button id="btn-go-checkout" onclick="goToCheckout()" disabled class="px-7 py-3.5 rounded-2xl bg-slate-900 disabled:bg-slate-300 text-white font-extrabold text-base active:scale-95 transition">
+          Finalizar →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       TELA 3: FINALIZAR VENDA (SOMENTE NOMES + PIX OU FIADO)
+  ========================================================== -->
+  <section id="screen-checkout" class="hidden flex-1 flex flex-col max-w-md mx-auto w-full p-4 pb-10">
+    <header class="flex items-center justify-between py-2 mb-4">
+      <button onclick="backToCatalog()" class="flex items-center gap-1.5 text-slate-700 font-bold text-sm bg-white px-3.5 py-2 rounded-xl border border-slate-200 active:scale-95">
+        <span>←</span> Voltar
+      </button>
+      <span id="checkout-mode-label" class="text-xs font-extrabold uppercase px-3 py-1 rounded-full"></span>
+    </header>
+
+    <h2 class="text-xl font-black text-slate-900 mb-3">Resumo do Pedido</h2>
+
+    <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm mb-5">
+      <div id="checkout-items-list" class="divide-y divide-slate-100"></div>
+      <div class="pt-3 mt-3 border-t-2 border-dashed border-slate-200 flex items-center justify-between">
+        <span class="text-base font-bold text-slate-600">Total a Pagar</span>
+        <span id="checkout-total-value" class="text-2xl font-black text-slate-900">R$ 0,00</span>
+      </div>
+    </div>
+
+    <div id="checkout-depois-box" class="hidden bg-amber-50 border border-amber-200 rounded-3xl p-4 mb-5">
+      <label class="block text-sm font-extrabold text-amber-900 mb-2">Nome do Cliente (obrigatório)*</label>
+      <input id="client-name-input" type="text" placeholder="Digite o nome de quem comprou..." class="w-full px-4 py-3.5 rounded-2xl bg-white border border-amber-300 text-base font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+      
+      <div id="saved-clients-wrapper" class="mt-3 hidden">
+        <p class="text-xs font-bold text-amber-800 mb-2">Clientes anteriores (toque para preencher):</p>
+        <div id="saved-clients-chips" class="flex flex-wrap gap-2"></div>
+      </div>
+    </div>
+
+    <div id="checkout-agora-box" class="hidden flex flex-col gap-3 mb-5">
+      <button onclick="openPixModal()" class="w-full py-4 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-base shadow-md flex items-center justify-center gap-2 active:scale-95 transition">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+        </svg>
+        Gerar QR Code PIX
+      </button>
+    </div>
+
+    <button id="btn-confirm-sale" onclick="confirmSale()" class="w-full py-4 rounded-2xl bg-slate-900 text-white font-black text-lg shadow-lg active:scale-95 transition mt-auto">
+      Registrar Venda
+    </button>
+  </section>
+
+  <!-- =========================================================
+       TELAS DO MENU ENGRENAGEM
+  ========================================================== -->
+  <section id="screen-admin" class="hidden flex-1 flex flex-col max-w-md mx-auto w-full p-4 pb-12">
+    <header class="flex items-center justify-between py-2 mb-4">
+      <button onclick="goHome()" class="flex items-center gap-1.5 text-slate-700 font-bold text-sm bg-white px-3.5 py-2 rounded-xl border border-slate-200 active:scale-95">
+        <span>←</span> Início
+      </button>
+      <h2 id="admin-title" class="text-lg font-black text-slate-900">Configurações</h2>
+      <div class="w-16"></div>
+    </header>
+
+    <!-- Inadimplentes -->
+    <div id="admin-debtors" class="hidden flex flex-col gap-4">
+      <div class="bg-amber-500 text-white rounded-3xl p-4 shadow-md flex items-center justify-between">
+        <div>
+          <p class="text-xs font-bold uppercase text-amber-100">Total a Receber</p>
+          <p id="debtors-total-amount" class="text-2xl font-black">R$ 0,00</p>
+        </div>
+        <span id="debtors-count-badge" class="bg-white/20 px-3 py-1 rounded-full text-xs font-extrabold">0 pendentes</span>
+      </div>
+      <div id="debtors-list" class="flex flex-col gap-3"></div>
+    </div>
+
+    <!-- Histórico por Mês + Apagar Específica ou Tudo -->
+    <div id="admin-history" class="hidden flex flex-col gap-4">
+      <!-- Seletor de Meses -->
+      <div>
+        <p class="text-xs font-extrabold uppercase text-slate-400 mb-2">Meses com vendas</p>
+        <div id="month-tabs" class="flex gap-2 overflow-x-auto pb-1"></div>
+      </div>
+
+      <!-- Resumo do Mês -->
+      <div class="grid grid-cols-3 gap-2">
+        <div class="bg-white p-3 rounded-2xl border border-slate-200">
+          <p class="text-[11px] font-bold text-slate-400 uppercase">Total do Mês</p>
+          <p id="hist-total" class="text-sm font-black text-slate-900 mt-0.5">R$ 0,00</p>
+        </div>
+        <div class="bg-emerald-50 p-3 rounded-2xl border border-emerald-200">
+          <p class="text-[11px] font-bold text-emerald-700 uppercase">Já Pago</p>
+          <p id="hist-paid" class="text-sm font-black text-emerald-800 mt-0.5">R$ 0,00</p>
+        </div>
+        <div class="bg-amber-50 p-3 rounded-2xl border border-amber-200">
+          <p class="text-[11px] font-bold text-amber-700 uppercase">Falta Receber</p>
+          <p id="hist-pending" class="text-sm font-black text-amber-800 mt-0.5">R$ 0,00</p>
+        </div>
+      </div>
+
+      <!-- Ação para Apagar Todo o Histórico -->
+      <div class="flex items-center justify-between bg-red-50 border border-red-200 rounded-2xl px-3.5 py-2.5">
+        <span class="text-xs font-bold text-red-800">Gerenciar registros</span>
+        <button id="btn-clear-all-history" onclick="clearAllHistory()" class="px-3 py-1.5 rounded-xl bg-red-600 text-white text-xs font-extrabold active:scale-95 transition">
+          Apagar histórico todo
+        </button>
+      </div>
+
+      <!-- Lista de Vendas do Mês -->
+      <div id="history-list" class="flex flex-col gap-2.5"></div>
+    </div>
+
+    <!-- Produtos e Fotos -->
+    <div id="admin-products" class="hidden flex flex-col gap-4">
+      <form onsubmit="saveProduct(event)" class="bg-white p-4 rounded-3xl border border-slate-200 shadow-sm flex flex-col gap-3">
+        <h3 id="prod-form-title" class="text-base font-black text-slate-800">Novo Produto</h3>
+        <input type="hidden" id="prod-id" />
+        <input id="prod-name" type="text" required placeholder="Nome do produto (ex: Coca-Cola 350ml)" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-semibold" />
+        <input id="prod-price" type="number" step="0.01" min="0.01" required placeholder="Preço (ex: 5.50)" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-semibold" />
+        
+        <div class="flex gap-2">
+          <label class="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 border border-slate-300 text-xs font-bold text-slate-700 text-center cursor-pointer active:scale-95">
+            📷 Câmera
+            <input type="file" accept="image/*" capture="environment" onchange="handleImageUpload(event)" class="hidden" />
+          </label>
+          <label class="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 border border-slate-300 text-xs font-bold text-slate-700 text-center cursor-pointer active:scale-95">
+            🖼️ Galeria
+            <input type="file" accept="image/*" onchange="handleImageUpload(event)" class="hidden" />
+          </label>
+        </div>
+        <input id="prod-photo-url" type="text" placeholder="Ou cole o link da foto (opcional)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs" />
+        <img id="prod-preview" class="hidden w-20 h-20 object-cover rounded-2xl border border-slate-200 mx-auto" />
+
+        <div class="flex gap-2 pt-1">
+          <button type="submit" class="flex-1 py-3 rounded-xl bg-slate-900 text-white font-extrabold text-sm active:scale-95">Salvar Produto</button>
+          <button type="button" id="btn-cancel-edit" onclick="resetProductForm()" class="hidden px-4 py-3 rounded-xl bg-slate-200 text-slate-700 font-bold text-sm">Cancelar</button>
+        </div>
+      </form>
+
+      <div id="admin-products-list" class="flex flex-col gap-2.5"></div>
+    </div>
+
+    <!-- Chave PIX -->
+    <div id="admin-pix" class="hidden flex flex-col gap-4">
+      <form onsubmit="savePixSettings(event)" class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm flex flex-col gap-3.5">
+        <p class="text-xs text-slate-500 leading-relaxed">Cadastre sua chave PIX para gerar QR Codes com o valor exato na opção <strong>Agora</strong>.</p>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Chave PIX (CPF, CNPJ, E-mail, Celular +55 ou Aleatória)</label>
+          <input id="pix-key-input" type="text" required placeholder="Ex: 11999999999 ou seu@email.com" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-semibold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nome do Recebedor (sem acentos)</label>
+          <input id="pix-name-input" type="text" maxlength="25" required placeholder="Ex: Joao Pedro" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-semibold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Cidade (sem acentos)</label>
+          <input id="pix-city-input" type="text" maxlength="15" required placeholder="Ex: Sao Paulo" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-semibold" />
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-teal-600 text-white font-extrabold text-sm shadow active:scale-95">Salvar Dados PIX</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       TELA DO DONO: GERENCIAR CHAVES DE 30 DIAS E SENHA MESTRA
+  ========================================================== -->
+  <section id="screen-master" class="hidden flex-1 flex flex-col max-w-md mx-auto w-full p-4 pb-12 gap-4">
+    <header class="flex items-center justify-between py-2">
+      <button onclick="exitMasterPanel()" class="flex items-center gap-1.5 text-slate-700 font-bold text-sm bg-white px-3.5 py-2 rounded-xl border border-slate-200 active:scale-95">
+        <span>←</span> Sair
+      </button>
+      <h2 class="text-lg font-black text-slate-900">Painel de Locações</h2>
+      <div class="w-16"></div>
+    </header>
+
+    <!-- Criar Nova Chave de 30 dias -->
+    <form onsubmit="createNewLicense(event)" class="bg-white p-4 rounded-3xl border border-slate-200 shadow-sm flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-slate-900">Nova Chave (30 dias)</h3>
+        <button type="button" onclick="fillRandomKey()" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 active:scale-95">
+          Gerar código
+        </button>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Nome do Cliente *</label>
+        <input id="new-lic-client" type="text" required placeholder="Ex: Bar do Carlos" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">ID da Conta (locacao_id) *</label>
+          <input id="new-lic-locacao" type="text" required placeholder="Ex: bar_carlos" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold lowercase" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Chave de Acesso *</label>
+          <input id="new-lic-key" type="text" required placeholder="Ex: CARLOS-30D" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-black uppercase" />
+        </div>
+      </div>
+
+      <p class="text-[11px] text-slate-500 leading-relaxed">
+        Dica: para renovar um cliente antigo sem apagar os produtos e vendas dele, use o <strong>mesmo ID da Conta (locacao_id)</strong> com uma nova chave.
+      </p>
+
+      <button type="submit" class="w-full py-3 rounded-2xl bg-slate-900 text-white font-extrabold text-sm shadow active:scale-95">
+        Criar Chave de 30 Dias
+      </button>
+    </form>
+
+    <!-- Lista de Chaves Criadas -->
+    <div class="flex flex-col gap-2.5">
+      <div class="flex items-center justify-between px-1">
+        <h3 class="text-xs font-extrabold uppercase text-slate-500">Chaves Cadastradas</h3>
+        <button onclick="loadMasterLicenses()" class="text-xs font-bold text-sky-700">Atualizar</button>
+      </div>
+      <div id="master-licenses-list" class="flex flex-col gap-2.5"></div>
+    </div>
+
+    <!-- Alterar Senha Mestra -->
+    <form onsubmit="changeMasterPassword(event)" class="bg-slate-900 text-white p-4 rounded-3xl shadow-sm flex flex-col gap-3 mt-2">
+      <h3 class="text-sm font-black">Alterar Senha Mestra</h3>
+      <input id="new-master-pass" type="password" required minlength="4" placeholder="Nova senha mestra..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm font-semibold text-white placeholder-slate-400" />
+      <input id="confirm-master-pass" type="password" required minlength="4" placeholder="Confirme a nova senha..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm font-semibold text-white placeholder-slate-400" />
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-sky-500 text-slate-950 font-black text-xs active:scale-95">
+        Salvar Nova Senha Mestra
+      </button>
+    </form>
+  </section>
+
+  <!-- MODAL: SENHA MESTRA DO DONO -->
+  <div id="modal-master-auth" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-4">
+    <form onsubmit="submitMasterPassword(event)" class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl animate-pop flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="inline-block text-[11px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 mb-1">Área Restrita</span>
+          <h3 class="text-xl font-black text-slate-900">Acesso do Administrador</h3>
+        </div>
+        <button type="button" onclick="closeMasterAuthModal()" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+
+      <div>
+        <label class="block text-xs font-extrabold text-slate-700 mb-1">Senha Mestra</label>
+        <input id="master-password-input" type="password" required placeholder="Digite a senha mestra..." class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+      </div>
+
+      <p id="master-auth-error" class="hidden text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-2xl p-3"></p>
+
+      <button id="btn-master-login" type="submit" class="w-full py-3.5 rounded-2xl bg-slate-900 text-white font-extrabold text-sm shadow active:scale-95">
+        Entrar no Painel de Locações
+      </button>
+    </form>
+  </div>
+
+  <!-- MODAL DE LICENÇA / CHAVE DE 30 DIAS -->
+  <div id="modal-license" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-4">
+    <form onsubmit="submitLicenseKey(event)" class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl animate-pop flex flex-col gap-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="inline-block text-[11px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 mb-2">Acesso por 30 dias</span>
+          <h3 id="license-modal-title" class="text-xl font-black text-slate-900">Ativar Chave de Acesso</h3>
+          <p id="license-modal-desc" class="text-xs text-slate-500 mt-1 leading-relaxed">Digite a chave enviada para liberar o uso por 30 dias a partir da ativação.</p>
+        </div>
+        <button type="button" id="btn-close-license-modal" onclick="closeLicenseModalIfAllowed()" class="hidden w-9 h-9 shrink-0 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+
+      <div>
+        <label class="block text-xs font-extrabold text-slate-700 mb-1">Chave de Acesso</label>
+        <input id="license-key-input" type="text" required autocomplete="off" placeholder="Ex: ALUGUEL-30D-01" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm font-bold uppercase tracking-wider text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+      </div>
+
+      <p id="license-error-msg" class="hidden text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-2xl p-3"></p>
+
+      <button id="btn-submit-license" type="submit" class="w-full py-3.5 rounded-2xl bg-slate-900 text-white font-extrabold text-sm shadow active:scale-95 transition">
+        Validar e Liberar (30 dias)
+      </button>
+
+      <button type="button" onclick="openMasterAuthModal()" class="text-[11px] font-bold text-slate-400 hover:text-slate-600 text-center pt-1">
+        Sou o administrador (gerenciar chaves)
       </button>
     </form>
   </div>
@@ -383,10 +2188,7 @@
     const DEFAULT_IMG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='1.5'><rect x='3' y='3' width='18' height='18' rx='4'/><circle cx='8.5' cy='8.5' r='1.5'/><path d='M21 15l-5-5L5 21'/></svg>";
 
     window.addEventListener("DOMContentLoaded", async () => {
-      const allowed = await ensureLicenseAccess();
-      if (allowed) {
-        await loadAllData();
-      }
+      await loadAllData();
     });
 
     function showToast(msg) {
@@ -415,186 +2217,6 @@
       const d = new Date(Number(y), Number(m) - 1, 1);
       const raw = d.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
       return raw.charAt(0).toUpperCase() + raw.slice(1);
-    }
-
-    const LICENSE_STORAGE_KEY = "caderneta_locacao_30d";
-    let activeLicense = null;
-
-    function formatDateBr(isoStr) {
-      if (!isoStr) return "";
-      const d = new Date(isoStr);
-      if (isNaN(d.getTime())) return "";
-      return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
-    }
-
-    function updateLicenseBadge() {
-      const badge = document.getElementById("license-status-badge");
-      if (!badge) return;
-      if (activeLicense && activeLicense.expira_em) {
-        const expDate = formatDateBr(activeLicense.expira_em);
-        badge.textContent = `30d • até ${expDate}`;
-        badge.className = "text-[11px] font-bold px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200";
-        badge.classList.remove("hidden");
-      } else {
-        badge.classList.add("hidden");
-      }
-    }
-
-    function openLicenseLockModal(reasonMsg = "") {
-      const errEl = document.getElementById("license-error-msg");
-      const titleEl = document.getElementById("license-modal-title");
-      const descEl = document.getElementById("license-modal-desc");
-
-      titleEl.textContent = reasonMsg ? "Acesso Expirado ou Bloqueado" : "Ativar Chave de Acesso";
-      descEl.textContent = reasonMsg
-        ? `${reasonMsg} Insira uma nova chave de 30 dias para continuar.`
-        : "Digite a chave enviada para liberar o uso por 30 dias a partir da ativação.";
-
-      if (reasonMsg) {
-        errEl.textContent = reasonMsg;
-        errEl.classList.remove("hidden");
-      } else {
-        errEl.classList.add("hidden");
-      }
-
-      document.getElementById("modal-license").classList.remove("hidden");
-      setTimeout(() => document.getElementById("license-key-input").focus(), 60);
-    }
-
-    async function validateLicenseInDb(rawKey, activateIfFirstUse) {
-      const cleanKey = (rawKey || "").trim().toUpperCase();
-      if (!cleanKey) return { ok: false, message: "Informe uma chave válida." };
-
-      const { data, error } = await sb
-        .from("licencas_acesso")
-        .select("*")
-        .eq("chave", cleanKey)
-        .maybeSingle();
-
-      if (error) {
-        return { ok: false, message: "Erro ao consultar licenças no Supabase: " + error.message };
-      }
-      if (!data) {
-        return { ok: false, message: "Chave não encontrada no banco de dados." };
-      }
-      if (data.ativa === false) {
-        return { ok: false, message: "Esta chave foi desativada." };
-      }
-
-      const now = new Date();
-      let expiraEm = data.expira_em ? new Date(data.expira_em) : null;
-      let ativadaEm = data.ativada_em ? new Date(data.ativada_em) : null;
-
-      if (!expiraEm) {
-        if (!activateIfFirstUse) {
-          return { ok: false, message: "Chave ainda não ativada." };
-        }
-        ativadaEm = now;
-        expiraEm = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
-        const { data: updated, error: updErr } = await sb
-          .from("licencas_acesso")
-          .update({
-            ativada_em: ativadaEm.toISOString(),
-            expira_em: expiraEm.toISOString()
-          })
-          .eq("id", data.id)
-          .select("*")
-          .single();
-
-        if (updErr) {
-          return { ok: false, message: "Erro ao ativar prazo de 30 dias: " + updErr.message };
-        }
-        data.ativada_em = updated.ativada_em;
-        data.expira_em = updated.expira_em;
-        expiraEm = new Date(updated.expira_em);
-      }
-
-      if (now.getTime() >= expiraEm.getTime()) {
-        return {
-          ok: false,
-          message: `Chave expirada em ${formatDateBr(expiraEm.toISOString())}. Solicite uma nova chave.`
-        };
-      }
-
-      return { ok: true, license: data };
-    }
-
-    async function ensureLicenseAccess() {
-      const savedRaw = localStorage.getItem(LICENSE_STORAGE_KEY);
-      if (savedRaw) {
-        try {
-          const parsed = JSON.parse(savedRaw);
-          if (parsed && parsed.chave) {
-            const localExp = parsed.expira_em ? new Date(parsed.expira_em).getTime() : 0;
-            if (localExp && Date.now() >= localExp) {
-              localStorage.removeItem(LICENSE_STORAGE_KEY);
-              activeLicense = null;
-              updateLicenseBadge();
-              openLicenseLockModal(`Seu acesso de 30 dias expirou em ${formatDateBr(parsed.expira_em)}.`);
-              return false;
-            }
-
-            const check = await validateLicenseInDb(parsed.chave, false);
-            if (check.ok) {
-              activeLicense = check.license;
-              localStorage.setItem(LICENSE_STORAGE_KEY, JSON.stringify(activeLicense));
-              updateLicenseBadge();
-              return true;
-            }
-
-            // Se houve falha temporária de rede mas a data local ainda é válida, permite uso offline temporário
-            if (localExp && Date.now() < localExp && !check.message.includes("não encontrada") && !check.message.includes("desativada") && !check.message.includes("expirada")) {
-              activeLicense = parsed;
-              updateLicenseBadge();
-              return true;
-            }
-
-            localStorage.removeItem(LICENSE_STORAGE_KEY);
-            activeLicense = null;
-            updateLicenseBadge();
-            openLicenseLockModal(check.message);
-            return false;
-          }
-        } catch (_) {
-          localStorage.removeItem(LICENSE_STORAGE_KEY);
-        }
-      }
-
-      activeLicense = null;
-      updateLicenseBadge();
-      openLicenseLockModal("");
-      return false;
-    }
-
-    async function submitLicenseKey(e) {
-      e.preventDefault();
-      const input = document.getElementById("license-key-input");
-      const btn = document.getElementById("btn-submit-license");
-      const errEl = document.getElementById("license-error-msg");
-
-      errEl.classList.add("hidden");
-      btn.disabled = true;
-      btn.textContent = "Validando...";
-
-      try {
-        const result = await validateLicenseInDb(input.value, true);
-        if (!result.ok) {
-          errEl.textContent = result.message;
-          errEl.classList.remove("hidden");
-          return;
-        }
-
-        activeLicense = result.license;
-        localStorage.setItem(LICENSE_STORAGE_KEY, JSON.stringify(activeLicense));
-        updateLicenseBadge();
-        document.getElementById("modal-license").classList.add("hidden");
-        input.value = "";
-        showToast(`✅ Acesso liberado até ${formatDateBr(activeLicense.expira_em)}!`);
-        await loadAllData();
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Validar e Liberar (30 dias)";
-      }
     }
 
     async function loadAllData() {
@@ -820,7 +2442,6 @@
     }
 
     async function confirmSale() {
-      if (!(await ensureLicenseAccess())) return;
       const isPaid = saleMode === "agora";
       let clientName = "Venda Rápida";
 
@@ -935,8 +2556,7 @@
       return payload + crcHex;
     }
 
-    async function openSettingsMenu() {
-      if (!(await ensureLicenseAccess())) return;
+    function openSettingsMenu() {
       document.getElementById("modal-settings").classList.remove("hidden");
     }
 
