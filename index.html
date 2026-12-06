@@ -37,9 +37,12 @@
   ========================================================== -->
   <section id="screen-home" class="flex-1 flex flex-col justify-between p-6 max-w-md mx-auto w-full">
     <header class="flex items-center justify-between pt-2">
-      <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-full shadow-sm border border-slate-200/80">
-        <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
-        <span id="status-text" class="text-xs font-semibold text-slate-600">Conectando...</span>
+      <div class="flex items-center gap-2 flex-wrap">
+        <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-full shadow-sm border border-slate-200/80">
+          <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="status-text" class="text-xs font-semibold text-slate-600">Conectando...</span>
+        </div>
+        <span id="license-status-badge" class="hidden text-[11px] font-bold px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200"></span>
       </div>
 
       <button onclick="openSettingsMenu()" aria-label="Configurações" class="w-12 h-12 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-center text-slate-700 active:scale-95 transition">
@@ -254,6 +257,28 @@
     </div>
   </section>
 
+  <!-- MODAL DE LICENÇA / CHAVE DE 30 DIAS -->
+  <div id="modal-license" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-4">
+    <form onsubmit="submitLicenseKey(event)" class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl animate-pop flex flex-col gap-4">
+      <div>
+        <span class="inline-block text-[11px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 mb-2">Acesso por 30 dias</span>
+        <h3 id="license-modal-title" class="text-xl font-black text-slate-900">Ativar Chave de Acesso</h3>
+        <p id="license-modal-desc" class="text-xs text-slate-500 mt-1 leading-relaxed">Digite a chave enviada para liberar o uso por 30 dias a partir da ativação.</p>
+      </div>
+
+      <div>
+        <label class="block text-xs font-extrabold text-slate-700 mb-1">Chave de Acesso</label>
+        <input id="license-key-input" type="text" required autocomplete="off" placeholder="Ex: LOC-30D-ABCD" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm font-bold uppercase tracking-wider text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+      </div>
+
+      <p id="license-error-msg" class="hidden text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-2xl p-3"></p>
+
+      <button id="btn-submit-license" type="submit" class="w-full py-3.5 rounded-2xl bg-slate-900 text-white font-extrabold text-sm shadow active:scale-95 transition">
+        Validar e Liberar (30 dias)
+      </button>
+    </form>
+  </div>
+
   <!-- =========================================================
        MODAIS
   ========================================================== -->
@@ -341,8 +366,8 @@
   </div>
 
   <script>
-    const SUPABASE_URL = "https://sumdtnwqsppkrwlncenc.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_X6--Cl9n87So5RFTOlnyMQ_vKabXWoD";
+    const SUPABASE_URL = "https://appaexghpghvsngsnkfc.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFwcGFleGdocGdodnNuZ3Nua2ZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MjYwMTEsImV4cCI6MjExMjEwMjAxMX0.NjZlBYdwledzBifUiVUWy1sLDx4Oa0e6XknyX69iHR4";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let products = [];
@@ -358,7 +383,10 @@
     const DEFAULT_IMG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='1.5'><rect x='3' y='3' width='18' height='18' rx='4'/><circle cx='8.5' cy='8.5' r='1.5'/><path d='M21 15l-5-5L5 21'/></svg>";
 
     window.addEventListener("DOMContentLoaded", async () => {
-      await loadAllData();
+      const allowed = await ensureLicenseAccess();
+      if (allowed) {
+        await loadAllData();
+      }
     });
 
     function showToast(msg) {
@@ -387,6 +415,186 @@
       const d = new Date(Number(y), Number(m) - 1, 1);
       const raw = d.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
       return raw.charAt(0).toUpperCase() + raw.slice(1);
+    }
+
+    const LICENSE_STORAGE_KEY = "caderneta_locacao_30d";
+    let activeLicense = null;
+
+    function formatDateBr(isoStr) {
+      if (!isoStr) return "";
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return "";
+      return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
+    }
+
+    function updateLicenseBadge() {
+      const badge = document.getElementById("license-status-badge");
+      if (!badge) return;
+      if (activeLicense && activeLicense.expira_em) {
+        const expDate = formatDateBr(activeLicense.expira_em);
+        badge.textContent = `30d • até ${expDate}`;
+        badge.className = "text-[11px] font-bold px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200";
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+    }
+
+    function openLicenseLockModal(reasonMsg = "") {
+      const errEl = document.getElementById("license-error-msg");
+      const titleEl = document.getElementById("license-modal-title");
+      const descEl = document.getElementById("license-modal-desc");
+
+      titleEl.textContent = reasonMsg ? "Acesso Expirado ou Bloqueado" : "Ativar Chave de Acesso";
+      descEl.textContent = reasonMsg
+        ? `${reasonMsg} Insira uma nova chave de 30 dias para continuar.`
+        : "Digite a chave enviada para liberar o uso por 30 dias a partir da ativação.";
+
+      if (reasonMsg) {
+        errEl.textContent = reasonMsg;
+        errEl.classList.remove("hidden");
+      } else {
+        errEl.classList.add("hidden");
+      }
+
+      document.getElementById("modal-license").classList.remove("hidden");
+      setTimeout(() => document.getElementById("license-key-input").focus(), 60);
+    }
+
+    async function validateLicenseInDb(rawKey, activateIfFirstUse) {
+      const cleanKey = (rawKey || "").trim().toUpperCase();
+      if (!cleanKey) return { ok: false, message: "Informe uma chave válida." };
+
+      const { data, error } = await sb
+        .from("licencas_acesso")
+        .select("*")
+        .eq("chave", cleanKey)
+        .maybeSingle();
+
+      if (error) {
+        return { ok: false, message: "Erro ao consultar licenças no Supabase: " + error.message };
+      }
+      if (!data) {
+        return { ok: false, message: "Chave não encontrada no banco de dados." };
+      }
+      if (data.ativa === false) {
+        return { ok: false, message: "Esta chave foi desativada." };
+      }
+
+      const now = new Date();
+      let expiraEm = data.expira_em ? new Date(data.expira_em) : null;
+      let ativadaEm = data.ativada_em ? new Date(data.ativada_em) : null;
+
+      if (!expiraEm) {
+        if (!activateIfFirstUse) {
+          return { ok: false, message: "Chave ainda não ativada." };
+        }
+        ativadaEm = now;
+        expiraEm = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+        const { data: updated, error: updErr } = await sb
+          .from("licencas_acesso")
+          .update({
+            ativada_em: ativadaEm.toISOString(),
+            expira_em: expiraEm.toISOString()
+          })
+          .eq("id", data.id)
+          .select("*")
+          .single();
+
+        if (updErr) {
+          return { ok: false, message: "Erro ao ativar prazo de 30 dias: " + updErr.message };
+        }
+        data.ativada_em = updated.ativada_em;
+        data.expira_em = updated.expira_em;
+        expiraEm = new Date(updated.expira_em);
+      }
+
+      if (now.getTime() >= expiraEm.getTime()) {
+        return {
+          ok: false,
+          message: `Chave expirada em ${formatDateBr(expiraEm.toISOString())}. Solicite uma nova chave.`
+        };
+      }
+
+      return { ok: true, license: data };
+    }
+
+    async function ensureLicenseAccess() {
+      const savedRaw = localStorage.getItem(LICENSE_STORAGE_KEY);
+      if (savedRaw) {
+        try {
+          const parsed = JSON.parse(savedRaw);
+          if (parsed && parsed.chave) {
+            const localExp = parsed.expira_em ? new Date(parsed.expira_em).getTime() : 0;
+            if (localExp && Date.now() >= localExp) {
+              localStorage.removeItem(LICENSE_STORAGE_KEY);
+              activeLicense = null;
+              updateLicenseBadge();
+              openLicenseLockModal(`Seu acesso de 30 dias expirou em ${formatDateBr(parsed.expira_em)}.`);
+              return false;
+            }
+
+            const check = await validateLicenseInDb(parsed.chave, false);
+            if (check.ok) {
+              activeLicense = check.license;
+              localStorage.setItem(LICENSE_STORAGE_KEY, JSON.stringify(activeLicense));
+              updateLicenseBadge();
+              return true;
+            }
+
+            // Se houve falha temporária de rede mas a data local ainda é válida, permite uso offline temporário
+            if (localExp && Date.now() < localExp && !check.message.includes("não encontrada") && !check.message.includes("desativada") && !check.message.includes("expirada")) {
+              activeLicense = parsed;
+              updateLicenseBadge();
+              return true;
+            }
+
+            localStorage.removeItem(LICENSE_STORAGE_KEY);
+            activeLicense = null;
+            updateLicenseBadge();
+            openLicenseLockModal(check.message);
+            return false;
+          }
+        } catch (_) {
+          localStorage.removeItem(LICENSE_STORAGE_KEY);
+        }
+      }
+
+      activeLicense = null;
+      updateLicenseBadge();
+      openLicenseLockModal("");
+      return false;
+    }
+
+    async function submitLicenseKey(e) {
+      e.preventDefault();
+      const input = document.getElementById("license-key-input");
+      const btn = document.getElementById("btn-submit-license");
+      const errEl = document.getElementById("license-error-msg");
+
+      errEl.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = "Validando...";
+
+      try {
+        const result = await validateLicenseInDb(input.value, true);
+        if (!result.ok) {
+          errEl.textContent = result.message;
+          errEl.classList.remove("hidden");
+          return;
+        }
+
+        activeLicense = result.license;
+        localStorage.setItem(LICENSE_STORAGE_KEY, JSON.stringify(activeLicense));
+        updateLicenseBadge();
+        document.getElementById("modal-license").classList.add("hidden");
+        input.value = "";
+        showToast(`✅ Acesso liberado até ${formatDateBr(activeLicense.expira_em)}!`);
+        await loadAllData();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Validar e Liberar (30 dias)";
+      }
     }
 
     async function loadAllData() {
@@ -612,6 +820,7 @@
     }
 
     async function confirmSale() {
+      if (!(await ensureLicenseAccess())) return;
       const isPaid = saleMode === "agora";
       let clientName = "Venda Rápida";
 
@@ -726,7 +935,8 @@
       return payload + crcHex;
     }
 
-    function openSettingsMenu() {
+    async function openSettingsMenu() {
+      if (!(await ensureLicenseAccess())) return;
       document.getElementById("modal-settings").classList.remove("hidden");
     }
 
