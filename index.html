@@ -10,7 +10,6 @@
   <meta name="apple-mobile-web-app-title" content="MINHA CARDENETA" />
   <meta name="application-name" content="MINHA CARDENETA" />
 
-  <!-- Ícone na raiz do projeto (icone.png) para tela inicial e navegador -->
   <link rel="icon" type="image/png" sizes="192x192" href="icone.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="icone.png" />
 
@@ -44,23 +43,15 @@
           <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
           <span id="status-text" class="text-xs font-semibold text-slate-600">Conectando...</span>
         </div>
-        <span id="license-status-badge" onclick="openLicenseLockModal('', true)" title="Trocar chave de acesso" class="hidden cursor-pointer text-[11px] font-bold px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200 active:scale-95"></span>
+        <span id="license-status-badge" onclick="openLicenseLockModal('', true)" title="Trocar chave ou acessar painel ADM" class="hidden cursor-pointer text-[11px] font-bold px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200 active:scale-95"></span>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <button onclick="openMasterAuthModal()" aria-label="Gestão de Licenças" title="Painel do Dono (Licenças)" class="w-10 h-12 rounded-2xl bg-slate-100 border border-slate-200/80 flex items-center justify-center text-slate-500 active:scale-95 transition">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-          </svg>
-        </button>
-
-        <button onclick="openSettingsMenu()" aria-label="Configurações" class="w-12 h-12 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-center text-slate-700 active:scale-95 transition">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-          </svg>
-        </button>
-      </div>
+      <button onclick="openSettingsMenu()" aria-label="Configurações" class="w-12 h-12 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-center text-slate-700 active:scale-95 transition shrink-0">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+      </button>
     </header>
 
     <main class="my-auto py-8 flex flex-col items-center w-full">
@@ -326,33 +317,9 @@
     </form>
   </section>
 
-  <!-- MODAL: SENHA MESTRA DO DONO -->
-  <div id="modal-master-auth" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-4">
-    <form onsubmit="submitMasterPassword(event)" class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl animate-pop flex flex-col gap-4">
-      <div class="flex items-center justify-between">
-        <div>
-          <span class="inline-block text-[11px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 mb-1">Área Restrita</span>
-          <h3 class="text-xl font-black text-slate-900">Acesso do Administrador</h3>
-        </div>
-        <button type="button" onclick="closeMasterAuthModal()" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
-      </div>
-
-      <div>
-        <label class="block text-xs font-extrabold text-slate-700 mb-1">Senha Mestra</label>
-        <input id="master-password-input" type="password" required placeholder="Digite a senha mestra..." class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900" />
-      </div>
-
-      <p id="master-auth-error" class="hidden text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-2xl p-3"></p>
-
-      <button id="btn-master-login" type="submit" class="w-full py-3.5 rounded-2xl bg-slate-900 text-white font-extrabold text-sm shadow active:scale-95">
-        Entrar no Painel de Locações
-      </button>
-    </form>
-  </div>
-
-  <!-- MODAL DE LICENÇA / CHAVE DE 30 DIAS -->
-  <div id="modal-license" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-4">
-    <form onsubmit="submitLicenseKey(event)" class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl animate-pop flex flex-col gap-4">
+  <!-- MODAL DE LICENÇA / CHAVE DE 30 DIAS + SENHA MESTRA DIRETA -->
+  <div id="modal-license" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl animate-pop flex flex-col gap-4 my-auto">
       <div class="flex items-start justify-between gap-2">
         <div>
           <span class="inline-block text-[11px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 mb-2">Acesso por 30 dias</span>
@@ -362,21 +329,32 @@
         <button type="button" id="btn-close-license-modal" onclick="closeLicenseModalIfAllowed()" class="hidden w-9 h-9 shrink-0 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
       </div>
 
-      <div>
-        <label class="block text-xs font-extrabold text-slate-700 mb-1">Chave de Acesso</label>
-        <input id="license-key-input" type="text" required autocomplete="off" placeholder="Ex: ALUGUEL-30D-01" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm font-bold uppercase tracking-wider text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
-      </div>
+      <!-- Formulário da Chave do Cliente -->
+      <form onsubmit="submitLicenseKey(event)" class="flex flex-col gap-3">
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">Chave de Acesso</label>
+          <input id="license-key-input" type="text" required autocomplete="off" placeholder="Ex: ALUGUEL-30D-01" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm font-bold uppercase tracking-wider text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
 
-      <p id="license-error-msg" class="hidden text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-2xl p-3"></p>
+        <p id="license-error-msg" class="hidden text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-2xl p-3"></p>
 
-      <button id="btn-submit-license" type="submit" class="w-full py-3.5 rounded-2xl bg-slate-900 text-white font-extrabold text-sm shadow active:scale-95 transition">
-        Validar e Liberar (30 dias)
-      </button>
+        <button id="btn-submit-license" type="submit" class="w-full py-3.5 rounded-2xl bg-slate-900 text-white font-extrabold text-sm shadow active:scale-95 transition">
+          Validar e Liberar (30 dias)
+        </button>
+      </form>
 
-      <button type="button" onclick="openMasterAuthModal()" class="text-[11px] font-bold text-slate-400 hover:text-slate-600 text-center pt-1">
-        Sou o administrador (gerenciar chaves)
-      </button>
-    </form>
+      <!-- Acesso Direto do Administrador (Senha Mestra) na mesma janela -->
+      <form onsubmit="submitDirectMasterPassword(event)" class="pt-3 border-t border-slate-200 flex flex-col gap-2">
+        <label class="block text-[11px] font-extrabold uppercase tracking-wide text-slate-500">Acesso do Administrador (Senha Mestra)</label>
+        <div class="flex gap-2">
+          <input id="direct-master-password" type="password" required placeholder="Senha mestra..." class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+          <button id="btn-direct-master" type="submit" class="shrink-0 px-4 py-2.5 rounded-xl bg-slate-800 text-white font-extrabold text-xs active:scale-95 transition">
+            Abrir Painel
+          </button>
+        </div>
+        <p id="direct-master-error" class="hidden text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></p>
+      </form>
+    </div>
   </div>
 
   <!-- =========================================================
@@ -443,6 +421,14 @@
             <p class="text-xs text-teal-700">Para gerar QR Code na venda Agora</p>
           </div>
           <span class="text-teal-700 font-bold">→</span>
+        </button>
+
+        <button onclick="openLicenseFromSettings()" class="w-full p-4 rounded-2xl bg-sky-50 border border-sky-200 flex items-center justify-between text-left active:scale-98">
+          <div>
+            <p class="font-extrabold text-sky-950 text-base">🔑 Licença / Painel ADM</p>
+            <p class="text-xs text-sky-700">Trocar chave de 30 dias ou acessar painel ADM</p>
+          </div>
+          <span class="text-sky-700 font-bold">→</span>
         </button>
       </div>
     </div>
@@ -546,16 +532,25 @@
       }
     }
 
+    function openLicenseFromSettings() {
+      closeSettingsMenu();
+      openLicenseLockModal("", true);
+    }
+
     function openLicenseLockModal(reasonMsg = "", allowClose = false) {
       const errEl = document.getElementById("license-error-msg");
+      const masterErrEl = document.getElementById("direct-master-error");
       const titleEl = document.getElementById("license-modal-title");
       const descEl = document.getElementById("license-modal-desc");
       const closeBtn = document.getElementById("btn-close-license-modal");
 
+      masterErrEl.classList.add("hidden");
+      document.getElementById("direct-master-password").value = "";
+
       if (allowClose && activeLicense) {
         closeBtn.classList.remove("hidden");
-        titleEl.textContent = "Trocar Chave de Acesso";
-        descEl.textContent = `Conta atual: ${activeLicense.cliente_nome || activeLicense.locacao_id} (válida até ${formatDateBr(activeLicense.expira_em)}). Digite outra chave se desejar trocar.`;
+        titleEl.textContent = "Chave de Acesso / ADM";
+        descEl.textContent = `Conta atual: ${activeLicense.cliente_nome || activeLicense.locacao_id} (válida até ${formatDateBr(activeLicense.expira_em)}).`;
       } else {
         closeBtn.classList.add("hidden");
         titleEl.textContent = reasonMsg ? "Acesso Expirado ou Bloqueado" : "Ativar Chave de Acesso";
@@ -737,34 +732,25 @@
       return DEFAULT_MASTER_PASS;
     }
 
-    function openMasterAuthModal() {
-      document.getElementById("master-auth-error").classList.add("hidden");
-      document.getElementById("master-password-input").value = "";
-      document.getElementById("modal-master-auth").classList.remove("hidden");
-      setTimeout(() => document.getElementById("master-password-input").focus(), 60);
-    }
-
-    function closeMasterAuthModal() {
-      document.getElementById("modal-master-auth").classList.add("hidden");
-    }
-
-    async function submitMasterPassword(e) {
+    async function submitDirectMasterPassword(e) {
       e.preventDefault();
-      const input = document.getElementById("master-password-input").value;
-      const errEl = document.getElementById("master-auth-error");
-      const btn = document.getElementById("btn-master-login");
+      const passInput = document.getElementById("direct-master-password");
+      const errEl = document.getElementById("direct-master-error");
+      const btn = document.getElementById("btn-direct-master");
 
+      errEl.classList.add("hidden");
       btn.disabled = true;
-      btn.textContent = "Verificando...";
+      btn.textContent = "Entrando...";
+
       try {
         const currentPass = await getStoredMasterPassword();
-        if (input !== currentPass) {
+        if (passInput.value !== currentPass) {
           errEl.textContent = "Senha mestra incorreta.";
           errEl.classList.remove("hidden");
           return;
         }
 
-        closeMasterAuthModal();
+        passInput.value = "";
         document.getElementById("modal-license").classList.add("hidden");
         hideAllScreens();
         document.getElementById("screen-master").classList.remove("hidden");
@@ -772,7 +758,7 @@
         await loadMasterLicenses();
       } finally {
         btn.disabled = false;
-        btn.textContent = "Entrar no Painel de Locações";
+        btn.textContent = "Abrir Painel";
       }
     }
 
@@ -1164,7 +1150,7 @@
 
       wrapper.classList.remove("hidden");
       chips.innerHTML = uniqueClients.slice(0, 12).map(name => `
-        <button type="button" onclick="selectClientName('${name.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-full bg-white border border-amber-300 text-xs font-extrabold text-amber-900 active:scale-95">
+        <button type="button" onclick="selectClientName('${name.replace(/'/g, "\'")}')" class="px-3 py-1.5 rounded-full bg-white border border-amber-300 text-xs font-extrabold text-amber-900 active:scale-95">
           ${name}
         </button>
       `).join("");
@@ -1259,7 +1245,7 @@
 
     function buildPixPayload(key, merchantName, merchantCity, amount) {
       const formatField = (id, val) => id + String(val.length).padStart(2, "0") + val;
-      const cleanStr = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9 ]/g, "").trim();
+      const cleanStr = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-zA-Z0-9 ]/g, "").trim();
 
       const name = cleanStr(merchantName || "VENDEDOR").substring(0, 25) || "VENDEDOR";
       const city = cleanStr(merchantCity || "SAO PAULO").substring(0, 15) || "SAO PAULO";
