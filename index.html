@@ -43,7 +43,7 @@
           <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
           <span id="status-text" class="text-xs font-semibold text-slate-600">Conectando...</span>
         </div>
-        <span id="license-status-badge" onclick="openLicenseLockModal('', true)" title="Trocar chave ou acessar painel ADM" class="hidden cursor-pointer text-[11px] font-bold px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200 active:scale-95"></span>
+        <span id="license-status-badge" onclick="openLicenseLockModal('', true)" title="Trocar chave de acesso" class="hidden cursor-pointer text-[11px] font-bold px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200 active:scale-95"></span>
       </div>
 
       <button onclick="openSettingsMenu()" aria-label="Configurações" class="w-12 h-12 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-center text-slate-700 active:scale-95 transition shrink-0">
@@ -70,7 +70,14 @@
       </div>
     </main>
 
-    <div class="h-4"></div>
+    <!-- Rodapé discreto com ícone de cadeado no canto inferior direito para Acesso ADM -->
+    <footer class="flex items-center justify-end pt-2">
+      <button onclick="openMasterAuthModal()" aria-label="Acesso do Administrador" title="Painel do Administrador" class="w-9 h-9 rounded-full bg-slate-200/70 hover:bg-slate-200 text-slate-500 flex items-center justify-center active:scale-90 transition">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg>
+      </button>
+    </footer>
   </section>
 
   <!-- =========================================================
@@ -138,7 +145,7 @@
         <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
         </svg>
-        Gerar QR Code PIX
+        Gerar QR Code PIX (Valor Exato)
       </button>
     </div>
 
@@ -233,23 +240,52 @@
       <div id="admin-products-list" class="flex flex-col gap-2.5"></div>
     </div>
 
-    <!-- Chave PIX -->
+    <!-- Chave PIX (Com instruções claras para o usuário) -->
     <div id="admin-pix" class="hidden flex flex-col gap-4">
+      <div class="bg-teal-50 border border-teal-200 rounded-3xl p-4 flex flex-col gap-2">
+        <p class="text-xs font-black uppercase tracking-wide text-teal-900">Como o PIX automático funciona:</p>
+        <ul class="text-xs text-teal-800 space-y-1.5 leading-relaxed list-disc pl-4">
+          <li><strong>Direto na sua conta:</strong> O dinheiro vai direto para a conta bancária dona da chave PIX cadastrada abaixo.</li>
+          <li><strong>Valor exato travado:</strong> Na venda <strong>Agora</strong>, o QR Code e o Copia e Cola já saem com o valor exato do pedido (ex: R$ 13,59).</li>
+          <li><strong>Atenção ao formato:</strong> Se usar <strong>Celular</strong>, coloque com <strong>+55 e DDD</strong> (ex: <code class="bg-white px-1 py-0.5 rounded font-bold">+5511999999999</code>). Se for <strong>CPF/CNPJ</strong>, digite apenas números.</li>
+        </ul>
+      </div>
+
       <form onsubmit="savePixSettings(event)" class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm flex flex-col gap-3.5">
-        <p class="text-xs text-slate-500 leading-relaxed">Cadastre sua chave PIX para gerar QR Codes com o valor exato na opção <strong>Agora</strong>.</p>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Chave PIX (CPF, CNPJ, E-mail, Celular +55 ou Aleatória)</label>
-          <input id="pix-key-input" type="text" required placeholder="Ex: 11999999999 ou seu@email.com" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-semibold" />
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">Tipo da Chave PIX</label>
+          <select id="pix-type-select" onchange="onPixTypeChange()" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 bg-slate-50 text-sm font-bold text-slate-800">
+            <option value="celular">Celular (com +55 e DDD)</option>
+            <option value="cpf">CPF (somente números)</option>
+            <option value="cnpj">CNPJ (somente números)</option>
+            <option value="email">E-mail</option>
+            <option value="aleatoria">Chave Aleatória</option>
+          </select>
         </div>
+
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Nome do Recebedor (sem acentos)</label>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">Sua Chave PIX *</label>
+          <input id="pix-key-input" type="text" required placeholder="Ex: +5511999999999" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-semibold" />
+          <p id="pix-key-hint" class="text-[11px] text-slate-500 mt-1">Celular deve começar com +55 seguido do DDD e número (ex: +5511988887777).</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">Nome do Recebedor (sem acentos, até 25 letras) *</label>
           <input id="pix-name-input" type="text" maxlength="25" required placeholder="Ex: Joao Pedro" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-semibold" />
         </div>
+
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Cidade (sem acentos)</label>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">Cidade (sem acentos, até 15 letras) *</label>
           <input id="pix-city-input" type="text" maxlength="15" required placeholder="Ex: Sao Paulo" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-semibold" />
         </div>
-        <button type="submit" class="w-full py-3.5 rounded-2xl bg-teal-600 text-white font-extrabold text-sm shadow active:scale-95">Salvar Dados PIX</button>
+
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-teal-600 text-white font-extrabold text-sm shadow active:scale-95">
+          Salvar Chave PIX
+        </button>
+
+        <button type="button" onclick="testSavedPix()" class="w-full py-3 rounded-2xl bg-slate-100 text-slate-800 font-bold text-xs active:scale-95">
+          🧪 Testar QR Code PIX (R$ 1,00)
+        </button>
       </form>
     </div>
   </section>
@@ -317,7 +353,31 @@
     </form>
   </section>
 
-  <!-- MODAL DE LICENÇA / CHAVE DE 30 DIAS + SENHA MESTRA DIRETA -->
+  <!-- MODAL DE SENHA MESTRA (ABERTO PELO ÍCONE DE CADEADO) -->
+  <div id="modal-master-auth" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-4">
+    <form onsubmit="submitMasterAuthModal(event)" class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl animate-pop flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="inline-block text-[11px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 mb-1">Área Restrita</span>
+          <h3 class="text-xl font-black text-slate-900">Painel do Administrador</h3>
+        </div>
+        <button type="button" onclick="closeMasterAuthModal()" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+
+      <div>
+        <label class="block text-xs font-extrabold text-slate-700 mb-1">Senha Mestra</label>
+        <input id="modal-master-password-input" type="password" required placeholder="Digite a senha mestra..." class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+      </div>
+
+      <p id="modal-master-auth-error" class="hidden text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-2xl p-3"></p>
+
+      <button id="btn-modal-master-login" type="submit" class="w-full py-3.5 rounded-2xl bg-slate-900 text-white font-extrabold text-sm shadow active:scale-95">
+        Entrar no Painel
+      </button>
+    </form>
+  </div>
+
+  <!-- MODAL DE LICENÇA / CHAVE DE 30 DIAS (COM CADEADO NO CANTO SUPERIOR DIREITO) -->
   <div id="modal-license" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl animate-pop flex flex-col gap-4 my-auto">
       <div class="flex items-start justify-between gap-2">
@@ -326,10 +386,18 @@
           <h3 id="license-modal-title" class="text-xl font-black text-slate-900">Ativar Chave de Acesso</h3>
           <p id="license-modal-desc" class="text-xs text-slate-500 mt-1 leading-relaxed">Digite a chave enviada para liberar o uso por 30 dias a partir da ativação.</p>
         </div>
-        <button type="button" id="btn-close-license-modal" onclick="closeLicenseModalIfAllowed()" class="hidden w-9 h-9 shrink-0 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <!-- Ícone de cadeado no canto da janela de verificação -->
+          <button type="button" onclick="openMasterAuthModal()" aria-label="Acesso Administrador" title="Acesso Administrador" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center active:scale-90 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </button>
+          <button type="button" id="btn-close-license-modal" onclick="closeLicenseModalIfAllowed()" class="hidden w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+        </div>
       </div>
 
-      <!-- Formulário da Chave do Cliente -->
       <form onsubmit="submitLicenseKey(event)" class="flex flex-col gap-3">
         <div>
           <label class="block text-xs font-extrabold text-slate-700 mb-1">Chave de Acesso</label>
@@ -341,18 +409,6 @@
         <button id="btn-submit-license" type="submit" class="w-full py-3.5 rounded-2xl bg-slate-900 text-white font-extrabold text-sm shadow active:scale-95 transition">
           Validar e Liberar (30 dias)
         </button>
-      </form>
-
-      <!-- Acesso Direto do Administrador (Senha Mestra) na mesma janela -->
-      <form onsubmit="submitDirectMasterPassword(event)" class="pt-3 border-t border-slate-200 flex flex-col gap-2">
-        <label class="block text-[11px] font-extrabold uppercase tracking-wide text-slate-500">Acesso do Administrador (Senha Mestra)</label>
-        <div class="flex gap-2">
-          <input id="direct-master-password" type="password" required placeholder="Senha mestra..." class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900" />
-          <button id="btn-direct-master" type="submit" class="shrink-0 px-4 py-2.5 rounded-xl bg-slate-800 text-white font-extrabold text-xs active:scale-95 transition">
-            Abrir Painel
-          </button>
-        </div>
-        <p id="direct-master-error" class="hidden text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></p>
       </form>
     </div>
   </div>
@@ -383,6 +439,7 @@
     </div>
   </div>
 
+  <!-- MENU DA ENGRENAGEM (SEM O PAINEL ADM) -->
   <div id="modal-settings" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl animate-pop">
       <div class="flex items-center justify-between mb-4 px-1">
@@ -418,17 +475,9 @@
         <button onclick="openAdminSection('pix')" class="w-full p-4 rounded-2xl bg-teal-50 border border-teal-200 flex items-center justify-between text-left active:scale-98">
           <div>
             <p class="font-extrabold text-teal-950 text-base">💠 Configurar Chave PIX</p>
-            <p class="text-xs text-teal-700">Para gerar QR Code na venda Agora</p>
+            <p class="text-xs text-teal-700">Receber valor exato direto na conta</p>
           </div>
           <span class="text-teal-700 font-bold">→</span>
-        </button>
-
-        <button onclick="openLicenseFromSettings()" class="w-full p-4 rounded-2xl bg-sky-50 border border-sky-200 flex items-center justify-between text-left active:scale-98">
-          <div>
-            <p class="font-extrabold text-sky-950 text-base">🔑 Licença / Painel ADM</p>
-            <p class="text-xs text-sky-700">Trocar chave de 30 dias ou acessar painel ADM</p>
-          </div>
-          <span class="text-sky-700 font-bold">→</span>
         </button>
       </div>
     </div>
@@ -437,15 +486,16 @@
   <div id="modal-pix" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl text-center animate-pop">
       <h3 class="text-xl font-black text-slate-900">Pagamento via PIX</h3>
-      <p id="pix-modal-amount" class="text-2xl font-black text-teal-600 mt-1 mb-4">R$ 0,00</p>
+      <p id="pix-modal-amount" class="text-2xl font-black text-teal-600 mt-1">R$ 0,00</p>
+      <p id="pix-modal-receiver" class="text-xs font-semibold text-slate-500 mt-0.5 mb-4"></p>
 
       <div id="qrcode-container" class="flex justify-center p-4 bg-white border-2 border-slate-100 rounded-2xl mx-auto w-fit mb-4"></div>
 
-      <button onclick="copyPixCode()" class="w-full py-3 rounded-xl bg-slate-100 text-slate-800 font-bold text-xs mb-3 active:scale-95">
+      <button onclick="copyPixCode()" class="w-full py-3 rounded-xl bg-teal-600 text-white font-extrabold text-xs mb-2.5 active:scale-95 shadow-sm">
         📋 Copiar Código PIX Copia e Cola
       </button>
 
-      <button onclick="closePixModal()" class="w-full py-3.5 rounded-2xl bg-slate-900 text-white font-extrabold text-sm">
+      <button onclick="closePixModal()" class="w-full py-3.5 rounded-2xl bg-slate-100 text-slate-800 font-extrabold text-sm">
         Fechar
       </button>
     </div>
@@ -532,24 +582,15 @@
       }
     }
 
-    function openLicenseFromSettings() {
-      closeSettingsMenu();
-      openLicenseLockModal("", true);
-    }
-
     function openLicenseLockModal(reasonMsg = "", allowClose = false) {
       const errEl = document.getElementById("license-error-msg");
-      const masterErrEl = document.getElementById("direct-master-error");
       const titleEl = document.getElementById("license-modal-title");
       const descEl = document.getElementById("license-modal-desc");
       const closeBtn = document.getElementById("btn-close-license-modal");
 
-      masterErrEl.classList.add("hidden");
-      document.getElementById("direct-master-password").value = "";
-
       if (allowClose && activeLicense) {
         closeBtn.classList.remove("hidden");
-        titleEl.textContent = "Chave de Acesso / ADM";
+        titleEl.textContent = "Trocar Chave de Acesso";
         descEl.textContent = `Conta atual: ${activeLicense.cliente_nome || activeLicense.locacao_id} (válida até ${formatDateBr(activeLicense.expira_em)}).`;
       } else {
         closeBtn.classList.add("hidden");
@@ -732,11 +773,22 @@
       return DEFAULT_MASTER_PASS;
     }
 
-    async function submitDirectMasterPassword(e) {
+    function openMasterAuthModal() {
+      document.getElementById("modal-master-auth-error").classList.add("hidden");
+      document.getElementById("modal-master-password-input").value = "";
+      document.getElementById("modal-master-auth").classList.remove("hidden");
+      setTimeout(() => document.getElementById("modal-master-password-input").focus(), 60);
+    }
+
+    function closeMasterAuthModal() {
+      document.getElementById("modal-master-auth").classList.add("hidden");
+    }
+
+    async function submitMasterAuthModal(e) {
       e.preventDefault();
-      const passInput = document.getElementById("direct-master-password");
-      const errEl = document.getElementById("direct-master-error");
-      const btn = document.getElementById("btn-direct-master");
+      const passInput = document.getElementById("modal-master-password-input");
+      const errEl = document.getElementById("modal-master-auth-error");
+      const btn = document.getElementById("btn-modal-master-login");
 
       errEl.classList.add("hidden");
       btn.disabled = true;
@@ -751,6 +803,7 @@
         }
 
         passInput.value = "";
+        closeMasterAuthModal();
         document.getElementById("modal-license").classList.add("hidden");
         hideAllScreens();
         document.getElementById("screen-master").classList.remove("hidden");
@@ -758,7 +811,7 @@
         await loadMasterLicenses();
       } finally {
         btn.disabled = false;
-        btn.textContent = "Abrir Painel";
+        btn.textContent = "Entrar no Painel";
       }
     }
 
@@ -1150,7 +1203,7 @@
 
       wrapper.classList.remove("hidden");
       chips.innerHTML = uniqueClients.slice(0, 12).map(name => `
-        <button type="button" onclick="selectClientName('${name.replace(/'/g, "\'")}')" class="px-3 py-1.5 rounded-full bg-white border border-amber-300 text-xs font-extrabold text-amber-900 active:scale-95">
+        <button type="button" onclick="selectClientName('${name.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-full bg-white border border-amber-300 text-xs font-extrabold text-amber-900 active:scale-95">
           ${name}
         </button>
       `).join("");
@@ -1209,16 +1262,12 @@
       }
     }
 
-    function openPixModal() {
-      if (!currentPixConfig || !currentPixConfig.key) {
-        showToast("⚠️ Cadastre sua chave PIX primeiro na engrenagem!");
-        return;
-      }
+    function renderPixQrModal(amount, pixCfg) {
+      currentPixPayload = buildPixPayload(pixCfg.key, pixCfg.name, pixCfg.city, amount);
 
-      const total = cart.reduce((acc, i) => acc + (i.preco * i.qty), 0);
-      currentPixPayload = buildPixPayload(currentPixConfig.key, currentPixConfig.name, currentPixConfig.city, total);
+      document.getElementById("pix-modal-amount").textContent = formatBRL(amount);
+      document.getElementById("pix-modal-receiver").textContent = `Destino: ${pixCfg.name} (${pixCfg.city})`;
 
-      document.getElementById("pix-modal-amount").textContent = formatBRL(total);
       const container = document.getElementById("qrcode-container");
       container.innerHTML = "";
       new QRCode(container, {
@@ -1233,6 +1282,30 @@
       document.getElementById("modal-pix").classList.remove("hidden");
     }
 
+    function openPixModal() {
+      if (!currentPixConfig || !currentPixConfig.key || !currentPixConfig.name || !currentPixConfig.city) {
+        showToast("⚠️ Configure sua chave PIX completa primeiro na engrenagem!");
+        return;
+      }
+
+      const total = cart.reduce((acc, i) => acc + (i.preco * i.qty), 0);
+      renderPixQrModal(total, currentPixConfig);
+    }
+
+    function testSavedPix() {
+      const rawKey = document.getElementById("pix-key-input").value.trim();
+      const pixType = document.getElementById("pix-type-select").value;
+      const formattedKey = normalizePixKey(rawKey, pixType);
+      const name = document.getElementById("pix-name-input").value.trim();
+      const city = document.getElementById("pix-city-input").value.trim();
+
+      if (!formattedKey || !name || !city) {
+        showToast("⚠️ Preencha chave, nome e cidade antes de testar.");
+        return;
+      }
+      renderPixQrModal(1.00, { key: formattedKey, name, city });
+    }
+
     function closePixModal() {
       document.getElementById("modal-pix").classList.add("hidden");
     }
@@ -1240,12 +1313,12 @@
     function copyPixCode() {
       if (!currentPixPayload) return;
       navigator.clipboard.writeText(currentPixPayload);
-      showToast("Código PIX copiado!");
+      showToast("✅ Código PIX Copia e Cola copiado!");
     }
 
     function buildPixPayload(key, merchantName, merchantCity, amount) {
       const formatField = (id, val) => id + String(val.length).padStart(2, "0") + val;
-      const cleanStr = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-zA-Z0-9 ]/g, "").trim();
+      const cleanStr = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9 ]/g, "").trim();
 
       const name = cleanStr(merchantName || "VENDEDOR").substring(0, 25) || "VENDEDOR";
       const city = cleanStr(merchantCity || "SAO PAULO").substring(0, 15) || "SAO PAULO";
@@ -1276,6 +1349,70 @@
       }
       const crcHex = (crc & 0xFFFF).toString(16).toUpperCase().padStart(4, "0");
       return payload + crcHex;
+    }
+
+    function detectPixType(key) {
+      if (!key) return "celular";
+      if (key.includes("@")) return "email";
+      if (key.startsWith("+55")) return "celular";
+      const digits = key.replace(/\D/g, "");
+      if (digits.length === 11 && !key.startsWith("+")) return "cpf";
+      if (digits.length === 14) return "cnpj";
+      return "aleatoria";
+    }
+
+    function onPixTypeChange() {
+      const type = document.getElementById("pix-type-select").value;
+      const input = document.getElementById("pix-key-input");
+      const hint = document.getElementById("pix-key-hint");
+
+      const map = {
+        celular: {
+          ph: "Ex: +5511999999999",
+          hint: "Celular deve começar com +55 seguido do DDD e número (ex: +5511988887777)."
+        },
+        cpf: {
+          ph: "Ex: 12345678900",
+          hint: "Digite os 11 números do CPF sem pontos ou traços."
+        },
+        cnpj: {
+          ph: "Ex: 12345678000199",
+          hint: "Digite os 14 números do CNPJ sem pontos, barra ou traço."
+        },
+        email: {
+          ph: "Ex: seuemail@dominio.com",
+          hint: "Digite o e-mail exato cadastrado como chave PIX no seu banco."
+        },
+        aleatoria: {
+          ph: "Ex: 123e4567-e89b-12d3-a456-426614174000",
+          hint: "Cole a chave aleatória (EVP) gerada no aplicativo do seu banco."
+        }
+      };
+
+      input.placeholder = map[type].ph;
+      hint.textContent = map[type].hint;
+    }
+
+    function normalizePixKey(rawKey, type) {
+      const k = (rawKey || "").trim();
+      if (!k) return "";
+      if (type === "celular") {
+        const digits = k.replace(/\D/g, "");
+        if (digits.startsWith("55") && (digits.length === 12 || digits.length === 13)) {
+          return "+" + digits;
+        }
+        if (digits.length === 10 || digits.length === 11) {
+          return "+55" + digits;
+        }
+        return k;
+      }
+      if (type === "cpf" || type === "cnpj") {
+        return k.replace(/\D/g, "");
+      }
+      if (type === "email") {
+        return k.toLowerCase();
+      }
+      return k;
     }
 
     async function openSettingsMenu() {
@@ -1313,7 +1450,11 @@
       } else if (section === "pix") {
         document.getElementById("admin-title").textContent = "Chave PIX";
         document.getElementById("admin-pix").classList.remove("hidden");
-        document.getElementById("pix-key-input").value = (currentPixConfig && currentPixConfig.key) || "";
+        const savedKey = (currentPixConfig && currentPixConfig.key) || "";
+        const detectedType = detectPixType(savedKey);
+        document.getElementById("pix-type-select").value = detectedType;
+        onPixTypeChange();
+        document.getElementById("pix-key-input").value = savedKey;
         document.getElementById("pix-name-input").value = (currentPixConfig && currentPixConfig.name) || "";
         document.getElementById("pix-city-input").value = (currentPixConfig && currentPixConfig.city) || "";
       }
@@ -1639,9 +1780,20 @@
     async function savePixSettings(e) {
       e.preventDefault();
       const locId = getActiveLocacaoId();
-      const chave_pix = document.getElementById("pix-key-input").value.trim();
+      const pixType = document.getElementById("pix-type-select").value;
+      const rawKey = document.getElementById("pix-key-input").value.trim();
+      const chave_pix = normalizePixKey(rawKey, pixType);
       const nome_recebedor = document.getElementById("pix-name-input").value.trim();
       const cidade = document.getElementById("pix-city-input").value.trim();
+
+      if (pixType === "cpf" && chave_pix.length !== 11) {
+        showToast("⚠️ CPF deve ter 11 números.");
+        return;
+      }
+      if (pixType === "cnpj" && chave_pix.length !== 14) {
+        showToast("⚠️ CNPJ deve ter 14 números.");
+        return;
+      }
 
       try {
         const { error } = await sb
