@@ -354,7 +354,7 @@
   </section>
 
   <!-- MODAL DE SENHA MESTRA (ABERTO PELO ÍCONE DE CADEADO) -->
-  <div id="modal-master-auth" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="modal-master-auth" class="hidden fixed inset-0 z-[60] bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-4">
     <form onsubmit="submitMasterAuthModal(event)" class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl animate-pop flex flex-col gap-4">
       <div class="flex items-center justify-between">
         <div>
@@ -524,6 +524,13 @@
     const DEFAULT_IMG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='1.5'><rect x='3' y='3' width='18' height='18' rx='4'/><circle cx='8.5' cy='8.5' r='1.5'/><path d='M21 15l-5-5L5 21'/></svg>";
 
     window.addEventListener("DOMContentLoaded", async () => {
+      document.querySelectorAll('[onclick="openMasterAuthModal()"]').forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openMasterAuthModal();
+        });
+      });
       const allowed = await ensureLicenseAccess();
       if (allowed) {
         await loadAllData();
@@ -774,10 +781,15 @@
     }
 
     function openMasterAuthModal() {
-      document.getElementById("modal-master-auth-error").classList.add("hidden");
-      document.getElementById("modal-master-password-input").value = "";
-      document.getElementById("modal-master-auth").classList.remove("hidden");
-      setTimeout(() => document.getElementById("modal-master-password-input").focus(), 60);
+      const modal = document.getElementById("modal-master-auth");
+      const errEl = document.getElementById("modal-master-auth-error");
+      const input = document.getElementById("modal-master-password-input");
+      if (!modal) return;
+      if (errEl) errEl.classList.add("hidden");
+      if (input) input.value = "";
+      modal.style.zIndex = "9999";
+      modal.classList.remove("hidden");
+      setTimeout(() => { if (input) input.focus(); }, 60);
     }
 
     function closeMasterAuthModal() {
