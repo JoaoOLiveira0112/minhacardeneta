@@ -1747,9 +1747,9 @@
             .sort((a, b) => b[1] - a[1])
             .map(([name, sum]) => {
               const isActive = normQ && normalizeSearchText(name) === normQ;
-              const safeName = name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+              const encodedName = encodeURIComponent(name);
               return `
-                <button type="button" onclick="selectDebtorClientChip('${safeName}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold border transition active:scale-95 ${
+                <button type="button" onclick="selectDebtorClientChip(decodeURIComponent('${encodedName}'))" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold border transition active:scale-95 ${
                   isActive
                     ? "bg-amber-500 text-white border-amber-500 shadow-xs"
                     : "bg-amber-50 text-amber-900 border-amber-200"
