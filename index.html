@@ -1643,7 +1643,7 @@
     let selectedDebtorSaleIds = new Set();
 
     function normalizeSearchText(str) {
-      return (str || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+      return (str || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
     }
 
     function getFilteredUnpaidSales() {
@@ -1747,7 +1747,7 @@
             .sort((a, b) => b[1] - a[1])
             .map(([name, sum]) => {
               const isActive = normQ && normalizeSearchText(name) === normQ;
-              const safeName = name.replace(/\/g, "\\").replace(/'/g, "\'");
+              const safeName = name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
               return `
                 <button type="button" onclick="selectDebtorClientChip('${safeName}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold border transition active:scale-95 ${
                   isActive
