@@ -175,15 +175,49 @@
     </header>
 
     <!-- Inadimplentes -->
-    <div id="admin-debtors" class="hidden flex flex-col gap-4">
+    <div id="admin-debtors" class="hidden flex flex-col gap-3.5">
       <div class="bg-amber-500 text-white rounded-3xl p-4 shadow-md flex items-center justify-between">
         <div>
-          <p class="text-xs font-bold uppercase text-amber-100">Total a Receber</p>
+          <p id="debtors-total-amount-label" class="text-xs font-bold uppercase text-amber-100">Total a Receber</p>
           <p id="debtors-total-amount" class="text-2xl font-black">R$ 0,00</p>
         </div>
         <span id="debtors-count-badge" class="bg-white/20 px-3 py-1 rounded-full text-xs font-extrabold">0 pendentes</span>
       </div>
-      <div id="debtors-list" class="flex flex-col gap-3"></div>
+
+      <!-- Barra de Pesquisa + Clientes Devedores -->
+      <div class="bg-white p-3.5 rounded-3xl border border-slate-200 shadow-sm flex flex-col gap-2.5">
+        <div class="relative">
+          <input id="debtors-search-input" type="text" oninput="onDebtorsSearchInput()" placeholder="🔍 Pesquisar nome do cliente..." class="w-full pl-3.5 pr-9 py-2.5 rounded-2xl bg-slate-50 border border-slate-300 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <button id="btn-clear-debtors-search" type="button" onclick="clearDebtorsSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-200 text-slate-600 text-xs font-black">✕</button>
+        </div>
+        <div id="debtors-client-chips" class="flex gap-1.5 overflow-x-auto pb-0.5"></div>
+      </div>
+
+      <!-- Barra de Seleção / Pagamento Agrupado -->
+      <div id="debtors-bulk-bar" class="hidden bg-slate-900 text-white rounded-3xl p-4 shadow-lg flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <p class="text-[11px] font-bold uppercase text-slate-400"><span id="debtors-selected-count">0</span> item(ns) selecionado(s)</p>
+            <p id="debtors-selected-total" class="text-xl font-black text-emerald-400">R$ 0,00</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="toggleSelectAllFilteredDebtors()" id="btn-toggle-all-debtors" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-extrabold text-slate-200 active:scale-95">
+              Selecionar tudo
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="openSelectedDebtorsPix()" class="py-3 px-3 rounded-2xl bg-teal-600 hover:bg-teal-500 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow active:scale-95 transition">
+            <span>💠</span> Gerar QR Code PIX
+          </button>
+          <button type="button" onclick="markSelectedDebtorsAsPaid()" class="py-3 px-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow active:scale-95 transition">
+            <span>✅</span> Dar Baixa nos Selecionados
+          </button>
+        </div>
+      </div>
+
+      <div id="debtors-list" class="flex flex-col gap-2.5"></div>
     </div>
 
     <!-- Histórico por Mês + Apagar Específica ou Tudo -->
@@ -535,6 +569,10 @@
 
       <button onclick="copyPixCode()" class="w-full py-3 rounded-xl bg-teal-600 text-white font-extrabold text-xs mb-2.5 active:scale-95 shadow-sm">
         📋 Copiar Código PIX Copia e Cola
+      </button>
+
+      <button id="btn-pix-confirm-debtors" onclick="confirmPixPaidForSelectedDebtors()" class="hidden w-full py-3 rounded-xl bg-emerald-600 text-white font-extrabold text-xs mb-2.5 active:scale-95 shadow-sm">
+        ✅ Pagamento Recebido (Dar Baixa)
       </button>
 
       <button onclick="closePixModal()" class="w-full py-3.5 rounded-2xl bg-slate-100 text-slate-800 font-extrabold text-sm">
@@ -1378,11 +1416,24 @@
       }
     }
 
-    function renderPixQrModal(amount, pixCfg) {
+    let pendingPixDebtorIds = [];
+
+    function renderPixQrModal(amount, pixCfg, debtorIdsToSettle = []) {
+      pendingPixDebtorIds = Array.isArray(debtorIdsToSettle) ? debtorIdsToSettle : [];
       currentPixPayload = buildPixPayload(pixCfg.key, pixCfg.name, pixCfg.city, amount);
 
       document.getElementById("pix-modal-amount").textContent = formatBRL(amount);
       document.getElementById("pix-modal-receiver").textContent = `Destino: ${pixCfg.name} (${pixCfg.city})`;
+
+      const confirmDebtorBtn = document.getElementById("btn-pix-confirm-debtors");
+      if (confirmDebtorBtn) {
+        if (pendingPixDebtorIds.length > 0) {
+          confirmDebtorBtn.classList.remove("hidden");
+          confirmDebtorBtn.textContent = `✅ Pagamento Recebido (Dar Baixa em ${pendingPixDebtorIds.length})`;
+        } else {
+          confirmDebtorBtn.classList.add("hidden");
+        }
+      }
 
       const container = document.getElementById("qrcode-container");
       container.innerHTML = "";
@@ -1396,6 +1447,13 @@
       });
 
       document.getElementById("modal-pix").classList.remove("hidden");
+    }
+
+    async function confirmPixPaidForSelectedDebtors() {
+      if (!pendingPixDebtorIds.length) return;
+      const ids = [...pendingPixDebtorIds];
+      closePixModal();
+      await settleDebtorSaleIds(ids);
     }
 
     function openPixModal() {
@@ -1423,6 +1481,9 @@
     }
 
     function closePixModal() {
+      pendingPixDebtorIds = [];
+      const confirmDebtorBtn = document.getElementById("btn-pix-confirm-debtors");
+      if (confirmDebtorBtn) confirmDebtorBtn.classList.add("hidden");
       document.getElementById("modal-pix").classList.add("hidden");
     }
 
@@ -1554,6 +1615,9 @@
       if (section === "debtors") {
         document.getElementById("admin-title").textContent = "Inadimplentes";
         document.getElementById("admin-debtors").classList.remove("hidden");
+        selectedDebtorSaleIds.clear();
+        const searchInp = document.getElementById("debtors-search-input");
+        if (searchInp) searchInp.value = "";
         renderDebtors();
       } else if (section === "history") {
         document.getElementById("admin-title").textContent = "Histórico de Vendas";
@@ -1576,51 +1640,240 @@
       }
     }
 
-    function renderDebtors() {
-      const unpaid = sales.filter(s => !s.pago);
-      const totalPending = unpaid.reduce((acc, s) => acc + Number(s.valor_total), 0);
+    let selectedDebtorSaleIds = new Set();
 
-      document.getElementById("debtors-total-amount").textContent = formatBRL(totalPending);
-      document.getElementById("debtors-count-badge").textContent = `${unpaid.length} pendente(s)`;
+    function normalizeSearchText(str) {
+      return (str || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+    }
+
+    function getFilteredUnpaidSales() {
+      const unpaid = sales.filter(s => !s.pago);
+      const q = normalizeSearchText(document.getElementById("debtors-search-input")?.value || "");
+      if (!q) return unpaid;
+      return unpaid.filter(s => normalizeSearchText(s.cliente_nome).includes(q));
+    }
+
+    function onDebtorsSearchInput() {
+      const inp = document.getElementById("debtors-search-input");
+      const clearBtn = document.getElementById("btn-clear-debtors-search");
+      const val = (inp?.value || "").trim();
+      if (clearBtn) {
+        clearBtn.classList.toggle("hidden", !val);
+      }
+      // Ao filtrar por um cliente específico, já seleciona automaticamente tudo o que ele deve para agilizar
+      const filtered = getFilteredUnpaidSales();
+      selectedDebtorSaleIds.clear();
+      if (val) {
+        filtered.forEach(s => selectedDebtorSaleIds.add(String(s.id)));
+      }
+      renderDebtors();
+    }
+
+    function selectDebtorClientChip(clientName) {
+      const inp = document.getElementById("debtors-search-input");
+      if (!inp) return;
+      const current = normalizeSearchText(inp.value);
+      const target = normalizeSearchText(clientName);
+      if (current === target) {
+        clearDebtorsSearch();
+        return;
+      }
+      inp.value = clientName;
+      onDebtorsSearchInput();
+    }
+
+    function clearDebtorsSearch() {
+      const inp = document.getElementById("debtors-search-input");
+      const clearBtn = document.getElementById("btn-clear-debtors-search");
+      if (inp) inp.value = "";
+      if (clearBtn) clearBtn.classList.add("hidden");
+      selectedDebtorSaleIds.clear();
+      renderDebtors();
+    }
+
+    function toggleDebtorSaleSelection(saleId) {
+      const key = String(saleId);
+      if (selectedDebtorSaleIds.has(key)) {
+        selectedDebtorSaleIds.delete(key);
+      } else {
+        selectedDebtorSaleIds.add(key);
+      }
+      renderDebtors();
+    }
+
+    function toggleSelectAllFilteredDebtors() {
+      const filtered = getFilteredUnpaidSales();
+      if (!filtered.length) return;
+      const allSelected = filtered.every(s => selectedDebtorSaleIds.has(String(s.id)));
+      if (allSelected) {
+        filtered.forEach(s => selectedDebtorSaleIds.delete(String(s.id)));
+      } else {
+        filtered.forEach(s => selectedDebtorSaleIds.add(String(s.id)));
+      }
+      renderDebtors();
+    }
+
+    function renderDebtors() {
+      const allUnpaid = sales.filter(s => !s.pago);
+      const validIds = new Set(allUnpaid.map(s => String(s.id)));
+      for (const id of [...selectedDebtorSaleIds]) {
+        if (!validIds.has(id)) selectedDebtorSaleIds.delete(id);
+      }
+
+      const rawQuery = (document.getElementById("debtors-search-input")?.value || "").trim();
+      const filtered = getFilteredUnpaidSales();
+
+      const totalDisplayed = filtered.reduce((acc, s) => acc + Number(s.valor_total), 0);
+      const labelEl = document.getElementById("debtors-total-amount-label");
+      if (labelEl) {
+        labelEl.textContent = rawQuery ? `Total de "${rawQuery}"` : "Total a Receber";
+      }
+      document.getElementById("debtors-total-amount").textContent = formatBRL(totalDisplayed);
+      document.getElementById("debtors-count-badge").textContent = `${filtered.length} pendente(s)`;
+
+      // Chips rápidos com o nome e total devido por cada cliente
+      const chipsEl = document.getElementById("debtors-client-chips");
+      if (chipsEl) {
+        const byClient = new Map();
+        for (const s of allUnpaid) {
+          const name = (s.cliente_nome || "Sem nome").trim();
+          byClient.set(name, (byClient.get(name) || 0) + Number(s.valor_total));
+        }
+        if (byClient.size === 0) {
+          chipsEl.innerHTML = "";
+        } else {
+          const normQ = normalizeSearchText(rawQuery);
+          chipsEl.innerHTML = [...byClient.entries()]
+            .sort((a, b) => b[1] - a[1])
+            .map(([name, sum]) => {
+              const isActive = normQ && normalizeSearchText(name) === normQ;
+              const safeName = name.replace(/\/g, "\\").replace(/'/g, "\'");
+              return `
+                <button type="button" onclick="selectDebtorClientChip('${safeName}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold border transition active:scale-95 ${
+                  isActive
+                    ? "bg-amber-500 text-white border-amber-500 shadow-xs"
+                    : "bg-amber-50 text-amber-900 border-amber-200"
+                }">
+                  ${name} (${formatBRL(sum)})
+                </button>`;
+            }).join("");
+        }
+      }
+
+      // Barra de seleção e QR Code PIX
+      const bulkBar = document.getElementById("debtors-bulk-bar");
+      const selectedItems = allUnpaid.filter(s => selectedDebtorSaleIds.has(String(s.id)));
+      if (bulkBar) {
+        if (filtered.length > 0) {
+          bulkBar.classList.remove("hidden");
+          const selTotal = selectedItems.reduce((acc, s) => acc + Number(s.valor_total), 0);
+          document.getElementById("debtors-selected-count").textContent = selectedItems.length;
+          document.getElementById("debtors-selected-total").textContent = formatBRL(selTotal);
+
+          const allFilteredSelected = filtered.length > 0 && filtered.every(s => selectedDebtorSaleIds.has(String(s.id)));
+          const toggleAllBtn = document.getElementById("btn-toggle-all-debtors");
+          if (toggleAllBtn) {
+            toggleAllBtn.textContent = allFilteredSelected ? "Desmarcar tudo" : "Selecionar tudo";
+          }
+        } else {
+          bulkBar.classList.add("hidden");
+        }
+      }
 
       const list = document.getElementById("debtors-list");
-      if (!unpaid.length) {
+      if (!allUnpaid.length) {
         list.innerHTML = `<div class="bg-white rounded-3xl p-8 text-center border border-slate-200 text-slate-500 font-bold">Nenhum pagamento pendente! 🎉</div>`;
         return;
       }
 
-      list.innerHTML = unpaid.map(s => {
+      if (!filtered.length) {
+        list.innerHTML = `<div class="bg-white rounded-3xl p-8 text-center border border-slate-200 text-slate-500 font-bold">Nenhuma pendência encontrada para "${rawQuery}".</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(s => {
         const dt = new Date(s.data_venda).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+        const isChecked = selectedDebtorSaleIds.has(String(s.id));
         return `
-          <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-sm flex items-center justify-between gap-3">
-            <div>
-              <p class="font-black text-slate-900 text-base">${s.cliente_nome}</p>
-              <p class="text-sm font-semibold text-slate-600">${s.quantidade}x ${s.produto_nome}</p>
-              <p class="text-xs text-slate-400 mt-0.5">${dt} • <strong class="text-amber-600">${formatBRL(s.valor_total)}</strong></p>
+          <div onclick="toggleDebtorSaleSelection('${s.id}')" class="cursor-pointer bg-white p-3.5 rounded-3xl border ${isChecked ? "border-amber-500 ring-2 ring-amber-400/40 bg-amber-50/30" : "border-slate-200"} shadow-sm flex items-center justify-between gap-2.5 transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 ${isChecked ? "bg-amber-500 border-amber-500 text-white" : "border-slate-300 bg-white"}">
+                ${isChecked ? `<span class="text-xs font-black">✓</span>` : ""}
+              </div>
+              <div class="min-w-0">
+                <p class="font-black text-slate-900 text-base truncate">${s.cliente_nome}</p>
+                <p class="text-sm font-semibold text-slate-600 truncate">${s.quantidade}x ${s.produto_nome}</p>
+                <p class="text-xs text-slate-400 mt-0.5">${dt} • <strong class="text-amber-600">${formatBRL(s.valor_total)}</strong></p>
+              </div>
             </div>
-            <button onclick="markAsPaid('${s.id}')" class="px-4 py-3 rounded-2xl bg-emerald-600 text-white font-extrabold text-xs shadow active:scale-95">
+            <button type="button" onclick="event.stopPropagation(); markAsPaid('${s.id}')" class="shrink-0 px-3.5 py-2.5 rounded-2xl bg-emerald-600 text-white font-extrabold text-xs shadow active:scale-95">
               Dar Baixa
             </button>
           </div>`;
       }).join("");
     }
 
-    async function markAsPaid(saleId) {
+    function openSelectedDebtorsPix() {
+      if (!currentPixConfig || !currentPixConfig.key || !currentPixConfig.name || !currentPixConfig.city) {
+        showToast("⚠️ Configure sua chave PIX completa primeiro na engrenagem!");
+        return;
+      }
+
+      const unpaid = sales.filter(s => !s.pago);
+      let targetItems = unpaid.filter(s => selectedDebtorSaleIds.has(String(s.id)));
+
+      // Se nenhum item estiver marcado, mas houver pesquisa/filtro ativo, seleciona todos os filtrados automaticamente
+      if (!targetItems.length) {
+        const filtered = getFilteredUnpaidSales();
+        if (filtered.length > 0) {
+          filtered.forEach(s => selectedDebtorSaleIds.add(String(s.id)));
+          targetItems = filtered;
+          renderDebtors();
+        }
+      }
+
+      if (!targetItems.length) {
+        showToast("⚠️ Selecione pelo menos um item para gerar o PIX!");
+        return;
+      }
+
+      const totalAmount = targetItems.reduce((acc, s) => acc + Number(s.valor_total), 0);
+      const targetIds = targetItems.map(s => s.id);
+      renderPixQrModal(totalAmount, currentPixConfig, targetIds);
+    }
+
+    async function markSelectedDebtorsAsPaid() {
+      const unpaid = sales.filter(s => !s.pago);
+      const targetItems = unpaid.filter(s => selectedDebtorSaleIds.has(String(s.id)));
+      if (!targetItems.length) {
+        showToast("⚠️ Selecione pelo menos um item para dar baixa!");
+        return;
+      }
+      await settleDebtorSaleIds(targetItems.map(s => s.id));
+    }
+
+    async function settleDebtorSaleIds(saleIds) {
+      if (!saleIds || !saleIds.length) return;
       try {
         const { error } = await sb
           .from("vendas")
           .update({ pago: true, data_pagamento: new Date().toISOString() })
-          .eq("id", saleId)
+          .in("id", saleIds)
           .eq("locacao_id", getActiveLocacaoId());
         if (error) throw error;
 
+        saleIds.forEach(id => selectedDebtorSaleIds.delete(String(id)));
         await loadAllData();
         renderDebtors();
-        showToast("✅ Pagamento registrado!");
+        showToast(`✅ ${saleIds.length} pendência(s) baixada(s) como paga!`);
       } catch (err) {
         console.error(err);
-        showToast("Erro ao atualizar pagamento.");
+        showToast("Erro ao atualizar pagamentos.");
       }
+    }
+
+    async function markAsPaid(saleId) {
+      await settleDebtorSaleIds([saleId]);
     }
 
     function renderHistoryByMonth() {
