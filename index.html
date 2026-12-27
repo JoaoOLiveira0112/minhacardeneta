@@ -561,6 +561,17 @@
       <div class="w-16"></div>
     </header>
 
+    <!-- Ação exclusiva ADM: Trocar ou sair da conta atual -->
+    <div class="fintech-card p-3.5 rounded-2xl flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Conta ativa neste aparelho</p>
+        <p id="master-current-account" class="text-xs font-black text-slate-900 dark:text-white truncate">Nenhuma</p>
+      </div>
+      <button type="button" onclick="masterLogoutCurrentAccount()" class="shrink-0 px-3 py-2 rounded-xl bg-red-500/15 text-red-600 dark:text-red-400 text-[11px] font-extrabold active:scale-95">
+        Sair / Trocar conta
+      </button>
+    </div>
+
     <form onsubmit="createNewLicense(event)" class="fintech-card p-4 rounded-3xl flex flex-col gap-3">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-black text-slate-900 dark:text-white">Nova Chave (30 dias)</h3>
@@ -1174,6 +1185,12 @@
     }
 
     async function loadMasterLicenses() {
+      const curEl = document.getElementById("master-current-account");
+      if (curEl) {
+        curEl.textContent = activeLicense
+          ? `${activeLicense.cliente_nome || activeLicense.locacao_id} (${activeLicense.locacao_id})`
+          : "Nenhuma conta logada";
+      }
       const list = document.getElementById("master-licenses-list");
       list.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Carregando chaves...</p>`;
       try {
@@ -1203,6 +1220,7 @@
                 ${statusBadge}
               </div>
               <div class="flex gap-1.5 flex-wrap pt-1 border-t border-slate-100 dark:border-slate-800">
+                <button onclick="masterSwitchToAccount('${lic.id}')" class="px-2.5 py-1.5 rounded-xl bg-sky-500 text-slate-950 text-[11px] font-black active:scale-95">Entrar</button>
                 <button onclick="copyText('${lic.chave}')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-[11px] font-bold active:scale-95">Copiar</button>
                 <button onclick="renewLicense30Days('${lic.id}')" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-extrabold active:scale-95">+30 dias</button>
                 <button onclick="toggleLicenseActive('${lic.id}', ${!lic.ativa})" class="px-2.5 py-1.5 rounded-xl ${lic.ativa ? "bg-amber-500/15 text-amber-700 dark:text-amber-300" : "bg-sky-500/15 text-sky-700 dark:text-sky-300"} text-[11px] font-extrabold active:scale-95">${lic.ativa ? "Bloquear" : "Desbloquear"}</button>
@@ -2495,6 +2513,41 @@
       } catch (err) {
         console.error(err);
         showToast("Erro ao salvar chave PIX na nuvem.");
+      }
+    }
+
+    function masterLogoutCurrentAccount() {
+      localStorage.removeItem(LICENSE_STORAGE_KEY);
+      activeLicense = null;
+      cart = [];
+      selectedMonthKey = "";
+      updateLicenseBadge();
+      hideAllScreens();
+      openLicenseLockModal("", false);
+      showToast("Você saiu da conta. Digite outra chave.");
+    }
+
+    async function masterSwitchToAccount(licId) {
+      try {
+        const { data, error } = await sb
+          .from("licencas_acesso")
+          .select("*")
+          .eq("id", licId)
+          .single();
+        if (error || !data) throw error || new Error("Chave não encontrada");
+
+        activeLicense = data;
+        localStorage.setItem(LICENSE_STORAGE_KEY, JSON.stringify(activeLicense));
+        cart = [];
+        selectedMonthKey = "";
+        updateLicenseBadge();
+        await loadAllData();
+        hideAllScreens();
+        document.getElementById("screen-home").classList.remove("hidden");
+        showToast(`Entrou em: ${data.cliente_nome || data.locacao_id}`);
+      } catch (err) {
+        console.error(err);
+        showToast("Erro ao entrar nesta conta.");
       }
     }
   </script>
