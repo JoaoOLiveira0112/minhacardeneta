@@ -87,6 +87,20 @@
     .animate-pop { animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
+    /* Tema Natalino Temporário (desativa sozinho após CHRISTMAS_THEME_END) */
+    html.christmas-theme .fintech-card {
+      border-color: rgba(220, 38, 38, 0.28);
+      box-shadow: 0 8px 26px rgba(220, 38, 38, 0.08);
+    }
+    html.dark.christmas-theme .fintech-card {
+      background: linear-gradient(180deg, #161018 0%, #0f1722 100%);
+      border-color: rgba(239, 68, 68, 0.34);
+      box-shadow: 0 10px 28px rgba(16, 185, 129, 0.10);
+    }
+    html.christmas-theme #screen-home h1::after {
+      content: " 🎄";
+    }
+
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 
@@ -2550,6 +2564,22 @@
         showToast("Erro ao entrar nesta conta.");
       }
     }
+
+    // =========================================================
+    // TEMA NATALINO TEMPORÁRIO (AUTO-EXPIRA)
+    // =========================================================
+    const CHRISTMAS_THEME_END = new Date("2027-01-07T00:00:00-03:00").getTime();
+
+    function applySeasonalChristmasTheme() {
+      const active = Date.now() < CHRISTMAS_THEME_END;
+      document.documentElement.classList.toggle("christmas-theme", active);
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      applySeasonalChristmasTheme();
+      setInterval(applySeasonalChristmasTheme, 60 * 1000);
+    });
+
   </script>
 </body>
 </html>
