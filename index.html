@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#070b14" id="meta-theme-color" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -12,75 +12,176 @@
 
   <link rel="icon" type="image/png" sizes="192x192" href="iconee.png?v=2" />
   <link rel="apple-touch-icon" sizes="180x180" href="iconee.png?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
   <title>MINHA CARDENETA</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
   <style>
     * { -webkit-tap-highlight-color: transparent; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #f8fafc; color: #0f172a; }
-    .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 16px); }
-    @keyframes popIn {
-      0% { transform: scale(0.95); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
+    html, body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f4f6fa;
+      color: #0f172a;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
-    .animate-pop { animation: popIn 0.18s ease-out forwards; }
+    html.dark, html.dark body {
+      background-color: #070b14;
+      color: #f1f5f9;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 16px); }
+
+    .fintech-card {
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+    }
+    html.dark .fintech-card {
+      background: #0f1626;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+    }
+
+    .fintech-surface {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    html.dark .fintech-surface {
+      background: rgba(15, 22, 38, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .fintech-input {
+      background: #f8fafc;
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      color: #0f172a;
+    }
+    html.dark .fintech-input {
+      background: #0a101d;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: #f8fafc;
+    }
+
+    .fintech-input::placeholder { color: #94a3b8; }
+
+    @keyframes popIn {
+      0% { transform: scale(0.96) translateY(6px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
+
+  <script>
+    // Aplica o tema salvo antes do primeiro paint para evitar flash
+    (function () {
+      try {
+        const saved = localStorage.getItem("mc_theme");
+        if (saved === "dark" || (!saved && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+          document.documentElement.classList.add("dark");
+        }
+      } catch (_) {}
+    })();
+  </script>
 </head>
 <body class="min-h-screen flex flex-col select-none">
 
   <!-- TOAST DE NOTIFICAÇÃO -->
-  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-medium text-center max-w-[90vw]"></div>
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[10000] hidden bg-slate-900 dark:bg-sky-500 text-white dark:text-slate-950 px-5 py-3 rounded-2xl shadow-2xl text-xs font-extrabold tracking-wide text-center max-w-[90vw] border border-white/10"></div>
 
   <!-- =========================================================
-       TELA 1: INÍCIO (FORMA DE VENDA + ENGRENAGEM)
+       TELA 1: NOVA HOME EXECUTIVA (REGISTRAR VENDA + FINANCEIRO)
   ========================================================== -->
-  <section id="screen-home" class="flex-1 flex flex-col justify-between p-6 max-w-md mx-auto w-full">
+  <section id="screen-home" class="flex-1 flex flex-col justify-between p-5 max-w-md mx-auto w-full">
     <header class="flex items-center justify-between pt-2 gap-2">
-      <div class="flex items-center gap-1.5 flex-wrap">
-        <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-full shadow-sm border border-slate-200/80">
-          <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
-          <span id="status-text" class="text-xs font-semibold text-slate-600">Conectando...</span>
-        </div>
-        <span id="license-status-badge" onclick="openLicenseLockModal('', true)" title="Trocar chave de acesso" class="hidden cursor-pointer text-[11px] font-bold px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200 active:scale-95"></span>
+      <div class="flex items-center gap-2 fintech-surface px-3 py-1.5 rounded-full backdrop-blur">
+        <span id="status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+        <span id="status-text" class="text-[11px] font-bold text-slate-600 dark:text-slate-300 tracking-wide">Conectando...</span>
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <button id="btn-reload-app" onclick="reloadAppData()" aria-label="Atualizar dados" title="Atualizar" class="w-12 h-12 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-center text-slate-700 active:scale-95 transition">
-          <svg id="icon-reload-app" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 transition-transform duration-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+        <button id="btn-theme-toggle" onclick="toggleTheme()" aria-label="Alternar tema" title="Modo Claro / Escuro" class="w-10 h-10 rounded-xl fintech-surface flex items-center justify-center text-slate-700 dark:text-amber-300 active:scale-95 transition">
+          <svg id="icon-theme-moon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+          <svg id="icon-theme-sun" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+        </button>
+
+        <button id="btn-reload-app" onclick="reloadAppData()" aria-label="Atualizar dados" title="Atualizar" class="w-10 h-10 rounded-xl fintech-surface flex items-center justify-center text-slate-700 dark:text-slate-200 active:scale-95 transition">
+          <svg id="icon-reload-app" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 transition-transform duration-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
           </svg>
         </button>
 
-        <button onclick="openSettingsMenu()" aria-label="Configurações" class="w-12 h-12 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-center text-slate-700 active:scale-95 transition shrink-0">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-        </svg>
+        <button onclick="openSettingsMenu()" aria-label="Configurações" class="w-10 h-10 rounded-xl fintech-surface flex items-center justify-center text-slate-700 dark:text-slate-200 active:scale-95 transition shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
         </button>
       </div>
     </header>
 
-    <main class="my-auto py-8 flex flex-col items-center w-full">
-      <h1 class="text-2xl font-extrabold text-slate-800 tracking-tight mb-8 text-center">Forma de Venda</h1>
-
-      <div class="w-full flex flex-col gap-5">
-        <button onclick="startSale('agora')" class="w-full h-36 rounded-3xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] transition shadow-lg shadow-emerald-600/25 flex flex-col items-center justify-center text-white px-6">
-          <span class="text-3xl font-black tracking-wide uppercase">AGORA</span>
-          <span class="text-sm font-medium text-emerald-100 mt-1">Pagamento na hora / PIX</span>
-        </button>
-
-        <button onclick="startSale('depois')" class="w-full h-36 rounded-3xl bg-amber-500 hover:bg-amber-600 active:scale-[0.98] transition shadow-lg shadow-amber-500/25 flex flex-col items-center justify-center text-white px-6">
-          <span class="text-3xl font-black tracking-wide uppercase">DEPOIS</span>
-          <span class="text-sm font-medium text-amber-50 mt-1">Anotar no fiado</span>
-        </button>
+    <main class="my-auto py-8 flex flex-col w-full gap-5">
+      <div class="text-center mb-2">
+        <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-sky-600 dark:text-sky-400">Painel Executivo</p>
+        <h1 class="text-3xl font-black tracking-tight text-slate-900 dark:text-white mt-1">MINHA CARDENETA</h1>
       </div>
+
+      <button onclick="openSaleModeScreen()" class="group w-full p-6 rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 active:scale-[0.98] transition-all shadow-xl shadow-emerald-600/20 border border-white/15 flex items-center justify-between text-left text-white">
+        <div class="flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+          </div>
+          <div>
+            <p class="text-xl font-black tracking-tight">Registrar Venda</p>
+            <p class="text-xs font-medium text-emerald-100 mt-0.5">Abrir catálogo e lançar pedido</p>
+          </div>
+        </div>
+        <span class="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center font-bold transition-transform group-hover:translate-x-0.5">→</span>
+      </button>
+
+      <button onclick="openAdminSection('finance')" class="group w-full p-6 rounded-3xl bg-gradient-to-br from-slate-900 to-slate-800 dark:from-[#111b30] dark:to-[#0c1424] active:scale-[0.98] transition-all shadow-xl shadow-slate-900/20 border border-slate-700/60 dark:border-sky-500/25 flex items-center justify-between text-left text-white">
+        <div class="flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-sky-500/20 border border-sky-400/25 text-sky-400 flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8M14 7h7v7" />
+            </svg>
+          </div>
+          <div>
+            <p class="text-xl font-black tracking-tight">Financeiro</p>
+            <p class="text-xs font-medium text-slate-300 mt-0.5">Gráficos, metas e recebimentos</p>
+          </div>
+        </div>
+        <span class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center font-bold transition-transform group-hover:translate-x-0.5">→</span>
+      </button>
     </main>
 
-    <!-- Rodapé discreto com ícone de cadeado no canto inferior direito para Acesso ADM -->
+    <!-- Rodapé discreto com ícone de cadeado para Acesso ADM -->
     <footer class="flex items-center justify-end pt-2">
-      <button onclick="openMasterAuthModal()" aria-label="Acesso do Administrador" title="Painel do Administrador" class="w-9 h-9 rounded-full bg-slate-200/70 hover:bg-slate-200 text-slate-500 flex items-center justify-center active:scale-90 transition">
+      <button onclick="openMasterAuthModal()" aria-label="Acesso do Administrador" title="Painel do Administrador" class="w-9 h-9 rounded-full fintech-surface text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 flex items-center justify-center active:scale-90 transition">
         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
         </svg>
@@ -89,28 +190,74 @@
   </section>
 
   <!-- =========================================================
-       TELA 2: CATÁLOGO DE PRODUTOS (ÍCONES GRANDES)
+       TELA 1B: FORMA DE VENDA (APÓS CLICAR EM REGISTRAR VENDA)
   ========================================================== -->
-  <section id="screen-catalog" class="hidden flex-1 flex flex-col max-w-md mx-auto w-full pb-28">
-    <header class="sticky top-0 z-20 bg-slate-50/95 backdrop-blur border-b border-slate-200 px-4 py-3.5 flex items-center justify-between">
-      <button onclick="goHome()" class="flex items-center gap-1.5 text-slate-700 font-bold text-sm bg-white px-3.5 py-2 rounded-xl border border-slate-200 active:scale-95">
+  <section id="screen-sale-mode" class="hidden flex-1 flex flex-col justify-between p-5 max-w-md mx-auto w-full">
+    <header class="flex items-center justify-between pt-2">
+      <button onclick="goHome()" class="flex items-center gap-1.5 text-slate-700 dark:text-slate-200 font-bold text-xs fintech-surface px-3.5 py-2.5 rounded-xl active:scale-95 transition">
         <span>←</span> Início
       </button>
-      <div id="sale-mode-badge" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider"></div>
+      <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Nova Venda</span>
+      <div class="w-16"></div>
+    </header>
+
+    <main class="my-auto py-8 flex flex-col w-full gap-4">
+      <div class="text-center mb-2">
+        <h2 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">Forma de Venda</h2>
+        <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1">Escolha como o cliente vai pagar</p>
+      </div>
+
+      <button onclick="startSale('agora')" class="w-full p-6 rounded-3xl bg-gradient-to-br from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 active:scale-[0.98] transition shadow-xl shadow-emerald-600/20 border border-white/15 flex items-center gap-4 text-left text-white">
+        <div class="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <div>
+          <span class="block text-2xl font-black tracking-wide uppercase">AGORA</span>
+          <span class="block text-xs font-medium text-emerald-100 mt-0.5">Pagamento na hora / PIX</span>
+        </div>
+      </button>
+
+      <button onclick="startSale('depois')" class="w-full p-6 rounded-3xl bg-gradient-to-br from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 active:scale-[0.98] transition shadow-xl shadow-amber-500/20 border border-white/15 flex items-center gap-4 text-left text-white">
+        <div class="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div>
+          <span class="block text-2xl font-black tracking-wide uppercase">DEPOIS</span>
+          <span class="block text-xs font-medium text-amber-50 mt-0.5">Pagamento posterior</span>
+        </div>
+      </button>
+    </main>
+
+    <div class="h-6"></div>
+  </section>
+
+  <!-- =========================================================
+       TELA 2: CATÁLOGO DE PRODUTOS
+  ========================================================== -->
+  <section id="screen-catalog" class="hidden flex-1 flex flex-col max-w-md mx-auto w-full pb-28">
+    <header class="sticky top-0 z-20 bg-[#f4f6fa]/90 dark:bg-[#070b14]/90 backdrop-blur border-b border-slate-200/80 dark:border-slate-800 px-4 py-3.5 flex items-center justify-between">
+      <button onclick="openSaleModeScreen()" class="flex items-center gap-1.5 text-slate-700 dark:text-slate-200 font-bold text-xs fintech-surface px-3.5 py-2 rounded-xl active:scale-95">
+        <span>←</span> Voltar
+      </button>
+      <div id="sale-mode-badge" class="px-3.5 py-1.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider"></div>
     </header>
 
     <div class="p-4">
-      <p class="text-sm font-semibold text-slate-500 mb-3">Toque no produto para adicionar:</p>
+      <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">Toque no produto para adicionar</p>
       <div id="catalog-grid" class="grid grid-cols-2 gap-3.5"></div>
     </div>
 
-    <div class="fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 p-4 safe-bottom shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+    <div class="fixed bottom-0 left-0 right-0 z-30 bg-white/95 dark:bg-[#0f1626]/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 p-4 safe-bottom shadow-[0_-8px_24px_rgba(0,0,0,0.08)]">
       <div class="max-w-md mx-auto flex items-center justify-between gap-3">
         <div>
-          <p class="text-xs font-semibold text-slate-500"><span id="cart-count">0</span> item(ns)</p>
-          <p id="cart-total" class="text-xl font-black text-slate-900">R$ 0,00</p>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"><span id="cart-count">0</span> item(ns)</p>
+          <p id="cart-total" class="text-xl font-black text-slate-900 dark:text-white tabular-nums">R$ 0,00</p>
         </div>
-        <button id="btn-go-checkout" onclick="goToCheckout()" disabled class="px-7 py-3.5 rounded-2xl bg-slate-900 disabled:bg-slate-300 text-white font-extrabold text-base active:scale-95 transition">
+        <button id="btn-go-checkout" onclick="goToCheckout()" disabled class="px-7 py-3.5 rounded-2xl bg-slate-900 dark:bg-sky-500 disabled:bg-slate-300 dark:disabled:bg-slate-700 text-white dark:text-slate-950 font-extrabold text-sm active:scale-95 transition">
           Finalizar →
         </button>
       </div>
@@ -118,101 +265,171 @@
   </section>
 
   <!-- =========================================================
-       TELA 3: FINALIZAR VENDA (SOMENTE NOMES + PIX OU FIADO)
+       TELA 3: FINALIZAR VENDA
   ========================================================== -->
   <section id="screen-checkout" class="hidden flex-1 flex flex-col max-w-md mx-auto w-full p-4 pb-10">
     <header class="flex items-center justify-between py-2 mb-4">
-      <button onclick="backToCatalog()" class="flex items-center gap-1.5 text-slate-700 font-bold text-sm bg-white px-3.5 py-2 rounded-xl border border-slate-200 active:scale-95">
+      <button onclick="backToCatalog()" class="flex items-center gap-1.5 text-slate-700 dark:text-slate-200 font-bold text-xs fintech-surface px-3.5 py-2 rounded-xl active:scale-95">
         <span>←</span> Voltar
       </button>
-      <span id="checkout-mode-label" class="text-xs font-extrabold uppercase px-3 py-1 rounded-full"></span>
+      <span id="checkout-mode-label" class="text-[11px] font-extrabold uppercase px-3 py-1 rounded-full"></span>
     </header>
 
-    <h2 class="text-xl font-black text-slate-900 mb-3">Resumo do Pedido</h2>
+    <h2 class="text-xl font-black text-slate-900 dark:text-white mb-3">Resumo do Pedido</h2>
 
-    <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm mb-5">
-      <div id="checkout-items-list" class="divide-y divide-slate-100"></div>
-      <div class="pt-3 mt-3 border-t-2 border-dashed border-slate-200 flex items-center justify-between">
-        <span class="text-base font-bold text-slate-600">Total a Pagar</span>
-        <span id="checkout-total-value" class="text-2xl font-black text-slate-900">R$ 0,00</span>
+    <div class="fintech-card rounded-3xl p-4 mb-5">
+      <div id="checkout-items-list" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
+      <div class="pt-3 mt-3 border-t border-dashed border-slate-200 dark:border-slate-700 flex items-center justify-between">
+        <span class="text-sm font-bold text-slate-500 dark:text-slate-400">Total a Pagar</span>
+        <span id="checkout-total-value" class="text-2xl font-black text-slate-900 dark:text-white tabular-nums">R$ 0,00</span>
       </div>
     </div>
 
-    <div id="checkout-depois-box" class="hidden bg-amber-50 border border-amber-200 rounded-3xl p-4 mb-5">
-      <label class="block text-sm font-extrabold text-amber-900 mb-2">Nome do Cliente (obrigatório)*</label>
-      <input id="client-name-input" type="text" placeholder="Digite o nome de quem comprou..." class="w-full px-4 py-3.5 rounded-2xl bg-white border border-amber-300 text-base font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
-      
+    <div id="checkout-depois-box" class="hidden bg-amber-500/10 border border-amber-500/30 rounded-3xl p-4 mb-5">
+      <label class="block text-xs font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300 mb-2">Nome do Cliente (obrigatório)*</label>
+      <input id="client-name-input" type="text" placeholder="Digite o nome de quem comprou..." class="w-full px-4 py-3.5 rounded-2xl fintech-input text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500" />
       <div id="saved-clients-wrapper" class="mt-3 hidden">
-        <p class="text-xs font-bold text-amber-800 mb-2">Clientes anteriores (toque para preencher):</p>
+        <p class="text-[11px] font-bold text-amber-800 dark:text-amber-300 mb-2">Clientes anteriores:</p>
         <div id="saved-clients-chips" class="flex flex-wrap gap-2"></div>
       </div>
     </div>
 
     <div id="checkout-agora-box" class="hidden flex flex-col gap-3 mb-5">
-      <button onclick="openPixModal()" class="w-full py-4 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-base shadow-md flex items-center justify-center gap-2 active:scale-95 transition">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <button onclick="openPixModal()" class="w-full py-4 rounded-2xl bg-teal-600 hover:bg-teal-500 text-white font-extrabold text-sm shadow-lg shadow-teal-600/20 flex items-center justify-center gap-2 active:scale-95 transition">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
         </svg>
         Gerar QR Code PIX (Valor Exato)
       </button>
     </div>
 
-    <button id="btn-confirm-sale" onclick="confirmSale()" class="w-full py-4 rounded-2xl bg-slate-900 text-white font-black text-lg shadow-lg active:scale-95 transition mt-auto">
+    <button id="btn-confirm-sale" onclick="confirmSale()" class="w-full py-4 rounded-2xl bg-slate-900 dark:bg-emerald-500 text-white dark:text-slate-950 font-black text-base shadow-lg active:scale-95 transition mt-auto">
       Registrar Venda
     </button>
   </section>
 
   <!-- =========================================================
-       TELAS DO MENU ENGRENAGEM
+       TELAS DE GESTÃO (FINANCEIRO, HISTÓRICO, PRODUTOS, PIX)
   ========================================================== -->
   <section id="screen-admin" class="hidden flex-1 flex flex-col max-w-md mx-auto w-full p-4 pb-12">
-    <header class="flex items-center justify-between py-2 mb-4">
-      <button onclick="goHome()" class="flex items-center gap-1.5 text-slate-700 font-bold text-sm bg-white px-3.5 py-2 rounded-xl border border-slate-200 active:scale-95">
+    <header class="flex items-center justify-between py-2 mb-4 gap-2">
+      <button onclick="goHome()" class="flex items-center gap-1.5 text-slate-700 dark:text-slate-200 font-bold text-xs fintech-surface px-3.5 py-2 rounded-xl active:scale-95 shrink-0">
         <span>←</span> Início
       </button>
-      <h2 id="admin-title" class="text-lg font-black text-slate-900">Configurações</h2>
-      <div class="w-16"></div>
+      <h2 id="admin-title" class="text-base font-black text-slate-900 dark:text-white truncate">Financeiro</h2>
+      <button onclick="toggleTheme()" aria-label="Alternar tema" class="w-9 h-9 rounded-xl fintech-surface flex items-center justify-center text-slate-700 dark:text-amber-300 active:scale-95 shrink-0">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+      </button>
     </header>
 
-    <!-- Inadimplentes -->
-    <div id="admin-debtors" class="hidden flex flex-col gap-3.5">
-      <div class="bg-amber-500 text-white rounded-3xl p-4 shadow-md flex items-center justify-between">
-        <div>
-          <p id="debtors-total-amount-label" class="text-xs font-bold uppercase text-amber-100">Total a Receber</p>
-          <p id="debtors-total-amount" class="text-2xl font-black">R$ 0,00</p>
-        </div>
-        <span id="debtors-count-badge" class="bg-white/20 px-3 py-1 rounded-full text-xs font-extrabold">0 pendentes</span>
+    <!-- ABA FINANCEIRO (ANTIGO INADIMPLENTES) -->
+    <div id="admin-finance" class="hidden flex flex-col gap-3.5">
+      <!-- Badge de validade da chave / conta -->
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Visão do Mês</span>
+        <span id="license-status-badge" onclick="openLicenseLockModal('', true)" title="Trocar chave de acesso" class="hidden cursor-pointer text-[10px] font-bold px-2.5 py-1 rounded-full bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/25 active:scale-95 tabular-nums"></span>
       </div>
 
-      <!-- Barra de Pesquisa + Clientes Devedores -->
-      <div class="bg-white p-3.5 rounded-3xl border border-slate-200 shadow-sm flex flex-col gap-2.5">
-        <div class="relative">
-          <input id="debtors-search-input" type="text" oninput="onDebtorsSearchInput()" placeholder="🔍 Pesquisar nome do cliente..." class="w-full pl-3.5 pr-9 py-2.5 rounded-2xl bg-slate-50 border border-slate-300 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
-          <button id="btn-clear-debtors-search" type="button" onclick="clearDebtorsSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-200 text-slate-600 text-xs font-black">✕</button>
+      <!-- Card de Meta Mensal -->
+      <div class="fintech-card rounded-3xl p-4 flex flex-col gap-2.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Meta de Vendas (Mês)</p>
+            <p class="text-sm font-black text-slate-900 dark:text-white mt-0.5 tabular-nums">
+              <span id="fin-goal-current">R$ 0,00</span> <span class="text-slate-400 font-semibold">de</span> <span id="fin-goal-target">R$ 1.000,00</span>
+            </p>
+          </div>
+          <button onclick="openGoalModal()" class="text-[11px] font-extrabold px-2.5 py-1.5 rounded-xl bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/20 active:scale-95">
+            Editar meta
+          </button>
         </div>
-        <div id="debtors-client-chips" class="flex gap-1.5 overflow-x-auto pb-0.5"></div>
+        <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+          <div id="fin-goal-bar" class="h-full rounded-full bg-gradient-to-r from-sky-500 to-emerald-400 transition-all duration-500" style="width: 0%"></div>
+        </div>
+        <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+          <span id="fin-goal-pct">0% atingido</span>
+          <span id="fin-goal-remaining">Falta R$ 1.000,00</span>
+        </div>
+      </div>
+
+      <!-- Resumo KPI 3 colunas -->
+      <div class="grid grid-cols-3 gap-2">
+        <div class="fintech-card rounded-2xl p-3">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Faturado</p>
+          <p id="fin-kpi-total" class="text-xs sm:text-sm font-black text-slate-900 dark:text-white mt-1 tabular-nums">R$ 0,00</p>
+        </div>
+        <div class="fintech-card rounded-2xl p-3 border-emerald-500/20">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Recebido</p>
+          <p id="fin-kpi-paid" class="text-xs sm:text-sm font-black text-emerald-600 dark:text-emerald-400 mt-1 tabular-nums">R$ 0,00</p>
+        </div>
+        <div class="fintech-card rounded-2xl p-3 border-amber-500/20">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Pendente</p>
+          <p id="fin-kpi-pending" class="text-xs sm:text-sm font-black text-amber-600 dark:text-amber-400 mt-1 tabular-nums">R$ 0,00</p>
+        </div>
+      </div>
+
+      <!-- GRÁFICO PRINCIPAL ÚNICO ESTILO TRADING / AÇÕES -->
+      <div class="fintech-card rounded-3xl p-4 flex flex-col gap-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400">Indicador Principal</p>
+            <h3 id="main-chart-title" class="text-sm font-black text-slate-900 dark:text-white mt-0.5">Produtos Mais Vendidos</h3>
+          </div>
+          <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800/80 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700/80">
+            <button type="button" onclick="setMainChartType('bar')" id="btn-ct-bar" class="px-2 py-1 rounded-md text-[10px] font-extrabold transition">Torre</button>
+            <button type="button" onclick="setMainChartType('line')" id="btn-ct-line" class="px-2 py-1 rounded-md text-[10px] font-extrabold transition">Linha</button>
+            <button type="button" onclick="setMainChartType('doughnut')" id="btn-ct-doughnut" class="px-2 py-1 rounded-md text-[10px] font-extrabold transition">Pizza</button>
+          </div>
+        </div>
+
+        <div class="relative w-full h-56">
+          <canvas id="canvas-main-chart"></canvas>
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
+          <span id="main-chart-subtitle" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">Resumo atualizado em tempo real</span>
+          <button type="button" onclick="openChartsGalleryModal()" class="text-[11px] font-extrabold text-sky-600 dark:text-sky-400 hover:underline shrink-0">
+            Ver mais →
+          </button>
+        </div>
+      </div>
+
+      <!-- Total a Receber (Pendências) -->
+      <div class="bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-3xl p-4 shadow-lg shadow-amber-500/15 flex items-center justify-between">
+        <div>
+          <p id="debtors-total-amount-label" class="text-[10px] font-bold uppercase tracking-wider text-amber-100">Total a Receber</p>
+          <p id="debtors-total-amount" class="text-2xl font-black tabular-nums">R$ 0,00</p>
+        </div>
+        <span id="debtors-count-badge" class="bg-white/20 px-3 py-1 rounded-full text-[11px] font-extrabold tabular-nums">0 pendentes</span>
+      </div>
+
+      <!-- Barra de Pesquisa + Chips de Clientes -->
+      <div class="fintech-card p-3.5 rounded-3xl flex flex-col gap-2.5">
+        <div class="relative">
+          <input id="debtors-search-input" type="text" oninput="onDebtorsSearchInput()" placeholder="Pesquisar nome do cliente..." class="w-full pl-3.5 pr-9 py-2.5 rounded-2xl fintech-input text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <button id="btn-clear-debtors-search" type="button" onclick="clearDebtorsSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-200 text-xs font-black">✕</button>
+        </div>
+        <div id="debtors-client-chips" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
       </div>
 
       <!-- Barra de Seleção / Pagamento Agrupado -->
-      <div id="debtors-bulk-bar" class="hidden bg-slate-900 text-white rounded-3xl p-4 shadow-lg flex flex-col gap-3">
+      <div id="debtors-bulk-bar" class="hidden bg-slate-900 dark:bg-[#111c33] text-white rounded-3xl p-4 shadow-xl border border-slate-700/60 flex flex-col gap-3">
         <div class="flex items-center justify-between gap-2">
           <div>
-            <p class="text-[11px] font-bold uppercase text-slate-400"><span id="debtors-selected-count">0</span> item(ns) selecionado(s)</p>
-            <p id="debtors-selected-total" class="text-xl font-black text-emerald-400">R$ 0,00</p>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400"><span id="debtors-selected-count">0</span> item(ns) selecionado(s)</p>
+            <p id="debtors-selected-total" class="text-xl font-black text-emerald-400 tabular-nums">R$ 0,00</p>
           </div>
-          <div class="flex items-center gap-1.5">
-            <button type="button" onclick="toggleSelectAllFilteredDebtors()" id="btn-toggle-all-debtors" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-extrabold text-slate-200 active:scale-95">
-              Selecionar tudo
-            </button>
-          </div>
+          <button type="button" onclick="toggleSelectAllFilteredDebtors()" id="btn-toggle-all-debtors" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-[11px] font-extrabold text-slate-200 active:scale-95">
+            Selecionar tudo
+          </button>
         </div>
-
         <div class="grid grid-cols-2 gap-2">
           <button type="button" onclick="openSelectedDebtorsPix()" class="py-3 px-3 rounded-2xl bg-teal-600 hover:bg-teal-500 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow active:scale-95 transition">
-            <span>💠</span> Gerar QR Code PIX
+            Gerar QR Code PIX
           </button>
           <button type="button" onclick="markSelectedDebtorsAsPaid()" class="py-3 px-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow active:scale-95 transition">
-            <span>✅</span> Dar Baixa nos Selecionados
+            Dar Baixa
           </button>
         </div>
       </div>
@@ -220,30 +437,30 @@
       <div id="debtors-list" class="flex flex-col gap-2.5"></div>
     </div>
 
-    <!-- Histórico por Mês + Apagar Específica ou Tudo -->
+    <!-- HISTÓRICO POR MÊS -->
     <div id="admin-history" class="hidden flex flex-col gap-4">
       <div>
-        <p class="text-xs font-extrabold uppercase text-slate-400 mb-2">Meses com vendas</p>
-        <div id="month-tabs" class="flex gap-2 overflow-x-auto pb-1"></div>
+        <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">Meses com vendas</p>
+        <div id="month-tabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
       </div>
 
       <div class="grid grid-cols-3 gap-2">
-        <div class="bg-white p-3 rounded-2xl border border-slate-200">
-          <p class="text-[11px] font-bold text-slate-400 uppercase">Total do Mês</p>
-          <p id="hist-total" class="text-sm font-black text-slate-900 mt-0.5">R$ 0,00</p>
+        <div class="fintech-card p-3 rounded-2xl">
+          <p class="text-[10px] font-bold text-slate-400 uppercase">Total</p>
+          <p id="hist-total" class="text-xs sm:text-sm font-black text-slate-900 dark:text-white mt-0.5 tabular-nums">R$ 0,00</p>
         </div>
-        <div class="bg-emerald-50 p-3 rounded-2xl border border-emerald-200">
-          <p class="text-[11px] font-bold text-emerald-700 uppercase">Já Pago</p>
-          <p id="hist-paid" class="text-sm font-black text-emerald-800 mt-0.5">R$ 0,00</p>
+        <div class="fintech-card p-3 rounded-2xl border-emerald-500/20">
+          <p class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase">Recebido</p>
+          <p id="hist-paid" class="text-xs sm:text-sm font-black text-emerald-600 dark:text-emerald-400 mt-0.5 tabular-nums">R$ 0,00</p>
         </div>
-        <div class="bg-amber-50 p-3 rounded-2xl border border-amber-200">
-          <p class="text-[11px] font-bold text-amber-700 uppercase">Falta Receber</p>
-          <p id="hist-pending" class="text-sm font-black text-amber-800 mt-0.5">R$ 0,00</p>
+        <div class="fintech-card p-3 rounded-2xl border-amber-500/20">
+          <p class="text-[10px] font-bold text-amber-600 dark:text-amber-400 uppercase">Pendente</p>
+          <p id="hist-pending" class="text-xs sm:text-sm font-black text-amber-600 dark:text-amber-400 mt-0.5 tabular-nums">R$ 0,00</p>
         </div>
       </div>
 
-      <div class="flex items-center justify-between bg-red-50 border border-red-200 rounded-2xl px-3.5 py-2.5">
-        <span class="text-xs font-bold text-red-800">Gerenciar registros</span>
+      <div class="flex items-center justify-between bg-red-500/10 border border-red-500/25 rounded-2xl px-3.5 py-2.5">
+        <span class="text-xs font-bold text-red-600 dark:text-red-400">Gerenciar registros</span>
         <button id="btn-clear-all-history" onclick="clearAllHistory()" class="px-3 py-1.5 rounded-xl bg-red-600 text-white text-xs font-extrabold active:scale-95 transition">
           Apagar histórico todo
         </button>
@@ -252,54 +469,52 @@
       <div id="history-list" class="flex flex-col gap-2.5"></div>
     </div>
 
-    <!-- Produtos e Fotos -->
+    <!-- PRODUTOS E FOTOS -->
     <div id="admin-products" class="hidden flex flex-col gap-4">
-      <form onsubmit="saveProduct(event)" class="bg-white p-4 rounded-3xl border border-slate-200 shadow-sm flex flex-col gap-3">
-        <h3 id="prod-form-title" class="text-base font-black text-slate-800">Novo Produto</h3>
+      <form onsubmit="saveProduct(event)" class="fintech-card p-4 rounded-3xl flex flex-col gap-3">
+        <h3 id="prod-form-title" class="text-sm font-black text-slate-900 dark:text-white">Novo Produto</h3>
         <input type="hidden" id="prod-id" />
-        <input id="prod-name" type="text" required placeholder="Nome do produto (ex: Coca-Cola 350ml)" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-semibold" />
+        <input id="prod-name" type="text" required placeholder="Nome do produto (ex: Coca-Cola 350ml)" class="w-full px-3.5 py-3 rounded-xl fintech-input text-xs font-semibold" />
         <div class="grid grid-cols-2 gap-2">
-          <input id="prod-price" type="number" step="0.01" min="0.01" required placeholder="Preço (ex: 5.50)" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-semibold" />
-          <input id="prod-stock" type="number" step="1" min="0" required placeholder="Estoque (ex: 20)" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-semibold" />
+          <input id="prod-price" type="number" step="0.01" min="0.01" required placeholder="Preço (ex: 5.50)" class="w-full px-3.5 py-3 rounded-xl fintech-input text-xs font-semibold" />
+          <input id="prod-stock" type="number" step="1" min="0" required placeholder="Estoque (ex: 20)" class="w-full px-3.5 py-3 rounded-xl fintech-input text-xs font-semibold" />
         </div>
-        
         <div class="flex gap-2">
-          <label class="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 border border-slate-300 text-xs font-bold text-slate-700 text-center cursor-pointer active:scale-95">
-            📷 Câmera
+          <label class="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 text-center cursor-pointer active:scale-95">
+            Câmera
             <input type="file" accept="image/*" capture="environment" onchange="handleImageUpload(event)" class="hidden" />
           </label>
-          <label class="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 border border-slate-300 text-xs font-bold text-slate-700 text-center cursor-pointer active:scale-95">
-            🖼️ Galeria
+          <label class="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 text-center cursor-pointer active:scale-95">
+            Galeria
             <input type="file" accept="image/*" onchange="handleImageUpload(event)" class="hidden" />
           </label>
         </div>
-        <input id="prod-photo-url" type="text" placeholder="Ou cole o link da foto (opcional)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs" />
-        <img id="prod-preview" class="hidden w-20 h-20 object-cover rounded-2xl border border-slate-200 mx-auto" />
-
+        <input id="prod-photo-url" type="text" placeholder="Ou cole o link da foto (opcional)" class="w-full px-3.5 py-2.5 rounded-xl fintech-input text-xs" />
+        <img id="prod-preview" class="hidden w-20 h-20 object-cover rounded-2xl border border-slate-200 dark:border-slate-700 mx-auto" />
         <div class="flex gap-2 pt-1">
-          <button type="submit" class="flex-1 py-3 rounded-xl bg-slate-900 text-white font-extrabold text-sm active:scale-95">Salvar Produto</button>
-          <button type="button" id="btn-cancel-edit" onclick="resetProductForm()" class="hidden px-4 py-3 rounded-xl bg-slate-200 text-slate-700 font-bold text-sm">Cancelar</button>
+          <button type="submit" class="flex-1 py-3 rounded-xl bg-slate-900 dark:bg-sky-500 text-white dark:text-slate-950 font-extrabold text-xs active:scale-95">Salvar Produto</button>
+          <button type="button" id="btn-cancel-edit" onclick="resetProductForm()" class="hidden px-4 py-3 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs">Cancelar</button>
         </div>
       </form>
 
       <div id="admin-products-list" class="flex flex-col gap-2.5"></div>
     </div>
 
-    <!-- Chave PIX (Com instruções claras para o usuário) -->
+    <!-- CHAVE PIX -->
     <div id="admin-pix" class="hidden flex flex-col gap-4">
-      <div class="bg-teal-50 border border-teal-200 rounded-3xl p-4 flex flex-col gap-2">
-        <p class="text-xs font-black uppercase tracking-wide text-teal-900">Como o PIX automático funciona:</p>
-        <ul class="text-xs text-teal-800 space-y-1.5 leading-relaxed list-disc pl-4">
-          <li><strong>Direto na sua conta:</strong> O dinheiro vai direto para a conta bancária dona da chave PIX cadastrada abaixo.</li>
-          <li><strong>Valor exato travado:</strong> Na venda <strong>Agora</strong>, o QR Code e o Copia e Cola já saem com o valor exato do pedido (ex: R$ 13,59).</li>
-          <li><strong>Atenção ao formato:</strong> Se usar <strong>Celular</strong>, coloque com <strong>+55 e DDD</strong> (ex: <code class="bg-white px-1 py-0.5 rounded font-bold">+5511999999999</code>). Se for <strong>CPF/CNPJ</strong>, digite apenas números.</li>
+      <div class="bg-teal-500/10 border border-teal-500/25 rounded-3xl p-4 flex flex-col gap-2">
+        <p class="text-[11px] font-black uppercase tracking-wide text-teal-700 dark:text-teal-300">Como o PIX automático funciona:</p>
+        <ul class="text-xs text-teal-800 dark:text-teal-200/90 space-y-1.5 leading-relaxed list-disc pl-4">
+          <li><strong>Direto na sua conta:</strong> O dinheiro cai direto na conta dona da chave cadastrada abaixo.</li>
+          <li><strong>Valor exato:</strong> O QR Code e o Copia e Cola saem travados no valor exato do pedido.</li>
+          <li><strong>Formato:</strong> Celular com <strong>+55 e DDD</strong> (ex: <code class="px-1 py-0.5 rounded bg-white/60 dark:bg-slate-900 font-bold">+5511999999999</code>). CPF/CNPJ somente números.</li>
         </ul>
       </div>
 
-      <form onsubmit="savePixSettings(event)" class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm flex flex-col gap-3.5">
+      <form onsubmit="savePixSettings(event)" class="fintech-card p-5 rounded-3xl flex flex-col gap-3.5">
         <div>
-          <label class="block text-xs font-extrabold text-slate-700 mb-1">Tipo da Chave PIX</label>
-          <select id="pix-type-select" onchange="onPixTypeChange()" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 bg-slate-50 text-sm font-bold text-slate-800">
+          <label class="block text-xs font-extrabold text-slate-700 dark:text-slate-300 mb-1">Tipo da Chave PIX</label>
+          <select id="pix-type-select" onchange="onPixTypeChange()" class="w-full px-3.5 py-3 rounded-xl fintech-input text-xs font-bold">
             <option value="celular">Celular (com +55 e DDD)</option>
             <option value="cpf">CPF (somente números)</option>
             <option value="cnpj">CNPJ (somente números)</option>
@@ -309,27 +524,26 @@
         </div>
 
         <div>
-          <label class="block text-xs font-extrabold text-slate-700 mb-1">Sua Chave PIX *</label>
-          <input id="pix-key-input" type="text" required placeholder="Ex: +5511999999999" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-semibold" />
-          <p id="pix-key-hint" class="text-[11px] text-slate-500 mt-1">Celular deve começar com +55 seguido do DDD e número (ex: +5511988887777).</p>
+          <label class="block text-xs font-extrabold text-slate-700 dark:text-slate-300 mb-1">Sua Chave PIX *</label>
+          <input id="pix-key-input" type="text" required placeholder="Ex: +5511999999999" class="w-full px-3.5 py-3 rounded-xl fintech-input text-xs font-semibold" />
+          <p id="pix-key-hint" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Celular deve começar com +55 seguido do DDD e número.</p>
         </div>
 
         <div>
-          <label class="block text-xs font-extrabold text-slate-700 mb-1">Nome do Recebedor (sem acentos, até 25 letras) *</label>
-          <input id="pix-name-input" type="text" maxlength="25" required placeholder="Ex: Joao Pedro" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-semibold" />
+          <label class="block text-xs font-extrabold text-slate-700 dark:text-slate-300 mb-1">Nome do Recebedor (até 25 letras) *</label>
+          <input id="pix-name-input" type="text" maxlength="25" required placeholder="Ex: Joao Pedro" class="w-full px-3.5 py-3 rounded-xl fintech-input text-xs font-semibold" />
         </div>
 
         <div>
-          <label class="block text-xs font-extrabold text-slate-700 mb-1">Cidade (sem acentos, até 15 letras) *</label>
-          <input id="pix-city-input" type="text" maxlength="15" required placeholder="Ex: Sao Paulo" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-semibold" />
+          <label class="block text-xs font-extrabold text-slate-700 dark:text-slate-300 mb-1">Cidade (até 15 letras) *</label>
+          <input id="pix-city-input" type="text" maxlength="15" required placeholder="Ex: Sao Paulo" class="w-full px-3.5 py-3 rounded-xl fintech-input text-xs font-semibold" />
         </div>
 
-        <button type="submit" class="w-full py-3.5 rounded-2xl bg-teal-600 text-white font-extrabold text-sm shadow active:scale-95">
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-teal-600 hover:bg-teal-500 text-white font-extrabold text-xs shadow active:scale-95">
           Salvar Chave PIX
         </button>
-
-        <button type="button" onclick="testSavedPix()" class="w-full py-3 rounded-2xl bg-slate-100 text-slate-800 font-bold text-xs active:scale-95">
-          🧪 Testar QR Code PIX (R$ 1,00)
+        <button type="button" onclick="testSavedPix()" class="w-full py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-bold text-xs active:scale-95">
+          Testar QR Code PIX (R$ 1,00)
         </button>
       </form>
     </div>
@@ -340,242 +554,275 @@
   ========================================================== -->
   <section id="screen-master" class="hidden flex-1 flex flex-col max-w-md mx-auto w-full p-4 pb-12 gap-4">
     <header class="flex items-center justify-between py-2">
-      <button onclick="exitMasterPanel()" class="flex items-center gap-1.5 text-slate-700 font-bold text-sm bg-white px-3.5 py-2 rounded-xl border border-slate-200 active:scale-95">
+      <button onclick="exitMasterPanel()" class="flex items-center gap-1.5 text-slate-700 dark:text-slate-200 font-bold text-xs fintech-surface px-3.5 py-2 rounded-xl active:scale-95">
         <span>←</span> Sair
       </button>
-      <h2 class="text-lg font-black text-slate-900">Painel de Locações</h2>
+      <h2 class="text-base font-black text-slate-900 dark:text-white">Painel de Locações</h2>
       <div class="w-16"></div>
     </header>
 
-    <form onsubmit="createNewLicense(event)" class="bg-white p-4 rounded-3xl border border-slate-200 shadow-sm flex flex-col gap-3">
+    <form onsubmit="createNewLicense(event)" class="fintech-card p-4 rounded-3xl flex flex-col gap-3">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-black text-slate-900">Nova Chave (30 dias)</h3>
-        <button type="button" onclick="fillRandomKey()" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 active:scale-95">
+        <h3 class="text-sm font-black text-slate-900 dark:text-white">Nova Chave (30 dias)</h3>
+        <button type="button" onclick="fillRandomKey()" class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20 active:scale-95">
           Gerar código
         </button>
       </div>
-
       <div>
-        <label class="block text-xs font-bold text-slate-700 mb-1">Nome do Cliente *</label>
-        <input id="new-lic-client" type="text" required placeholder="Ex: Bar do Carlos" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
+        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nome do Cliente *</label>
+        <input id="new-lic-client" type="text" required placeholder="Ex: Bar do Carlos" class="w-full px-3.5 py-2.5 rounded-xl fintech-input text-xs font-semibold" />
       </div>
-
       <div class="grid grid-cols-2 gap-2">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">ID da Conta (locacao_id) *</label>
-          <input id="new-lic-locacao" type="text" required placeholder="Ex: bar_carlos" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold lowercase" />
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">ID da Conta *</label>
+          <input id="new-lic-locacao" type="text" required placeholder="Ex: bar_carlos" class="w-full px-3.5 py-2.5 rounded-xl fintech-input text-xs font-bold lowercase" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Chave de Acesso *</label>
-          <input id="new-lic-key" type="text" required placeholder="Ex: CARLOS-30D" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-black uppercase" />
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Chave *</label>
+          <input id="new-lic-key" type="text" required placeholder="Ex: CARLOS-30D" class="w-full px-3.5 py-2.5 rounded-xl fintech-input text-xs font-black uppercase" />
         </div>
       </div>
-
-      <p class="text-[11px] text-slate-500 leading-relaxed">
-        Dica: para renovar um cliente antigo sem apagar os produtos e vendas dele, use o <strong>mesmo ID da Conta (locacao_id)</strong> com uma nova chave.
+      <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+        Dica: para renovar um cliente antigo mantendo produtos e vendas, use o mesmo <strong>ID da Conta (locacao_id)</strong>.
       </p>
-
-      <button type="submit" class="w-full py-3 rounded-2xl bg-slate-900 text-white font-extrabold text-sm shadow active:scale-95">
+      <button type="submit" class="w-full py-3 rounded-2xl bg-slate-900 dark:bg-sky-500 text-white dark:text-slate-950 font-extrabold text-xs shadow active:scale-95">
         Criar Chave de 30 Dias
       </button>
     </form>
 
     <div class="flex flex-col gap-2.5">
       <div class="flex items-center justify-between px-1">
-        <h3 class="text-xs font-extrabold uppercase text-slate-500">Chaves Cadastradas</h3>
-        <button onclick="loadMasterLicenses()" class="text-xs font-bold text-sky-700">Atualizar</button>
+        <h3 class="text-[11px] font-extrabold uppercase text-slate-400">Chaves Cadastradas</h3>
+        <button onclick="loadMasterLicenses()" class="text-xs font-bold text-sky-600 dark:text-sky-400">Atualizar</button>
       </div>
       <div id="master-licenses-list" class="flex flex-col gap-2.5"></div>
     </div>
 
-    <form onsubmit="changeMasterPassword(event)" class="bg-slate-900 text-white p-4 rounded-3xl shadow-sm flex flex-col gap-3 mt-2">
+    <form onsubmit="changeMasterPassword(event)" class="bg-slate-900 text-white p-4 rounded-3xl border border-slate-700/60 flex flex-col gap-3 mt-2">
       <h3 class="text-sm font-black">Alterar Senha Mestra</h3>
-      <input id="new-master-pass" type="password" required minlength="4" placeholder="Nova senha mestra..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm font-semibold text-white placeholder-slate-400" />
-      <input id="confirm-master-pass" type="password" required minlength="4" placeholder="Confirme a nova senha..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm font-semibold text-white placeholder-slate-400" />
+      <input id="new-master-pass" type="password" required minlength="4" placeholder="Nova senha mestra..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold text-white placeholder-slate-400" />
+      <input id="confirm-master-pass" type="password" required minlength="4" placeholder="Confirme a nova senha..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold text-white placeholder-slate-400" />
       <button type="submit" class="w-full py-2.5 rounded-xl bg-sky-500 text-slate-950 font-black text-xs active:scale-95">
         Salvar Nova Senha Mestra
       </button>
     </form>
   </section>
 
-  <!-- MODAL DE SENHA MESTRA (ABERTO PELO ÍCONE DE CADEADO) -->
-  <div id="modal-master-auth" class="hidden fixed inset-0 z-[60] bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-4">
-    <form onsubmit="submitMasterAuthModal(event)" class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl animate-pop flex flex-col gap-4">
+  <!-- MODAL: VER MAIS GRÁFICOS (ESCOLHER PRINCIPAL) -->
+  <div id="modal-charts-gallery" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="fintech-card w-full max-w-md rounded-3xl p-5 shadow-2xl animate-pop max-h-[88vh] overflow-y-auto flex flex-col gap-4">
       <div class="flex items-center justify-between">
         <div>
-          <span class="inline-block text-[11px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 mb-1">Área Restrita</span>
-          <h3 class="text-xl font-black text-slate-900">Painel do Administrador</h3>
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400">Analytics</p>
+          <h3 class="text-base font-black text-slate-900 dark:text-white">Todos os Gráficos</h3>
         </div>
-        <button type="button" onclick="closeMasterAuthModal()" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+        <button onclick="closeChartsGalleryModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-xs">✕</button>
       </div>
 
+      <!-- Card Gráfico 1: Produtos -->
+      <div class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col gap-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-xs font-black text-slate-900 dark:text-white">Produtos Mais Vendidos</p>
+          <button onclick="pinMainChart('products')" id="pin-btn-products" class="text-[10px] font-extrabold px-2.5 py-1 rounded-lg border transition">Fixar principal</button>
+        </div>
+        <div class="relative w-full h-40"><canvas id="canvas-gal-products"></canvas></div>
+      </div>
+
+      <!-- Card Gráfico 2: Dias da Semana -->
+      <div class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col gap-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-xs font-black text-slate-900 dark:text-white">Dias da Semana que Mais Venderam</p>
+          <button onclick="pinMainChart('weekdays')" id="pin-btn-weekdays" class="text-[10px] font-extrabold px-2.5 py-1 rounded-lg border transition">Fixar principal</button>
+        </div>
+        <div class="relative w-full h-40"><canvas id="canvas-gal-weekdays"></canvas></div>
+      </div>
+
+      <!-- Card Gráfico 3: Status de Recebimentos -->
+      <div class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col gap-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-xs font-black text-slate-900 dark:text-white">Recebido vs Pendente</p>
+          <button onclick="pinMainChart('status')" id="pin-btn-status" class="text-[10px] font-extrabold px-2.5 py-1 rounded-lg border transition">Fixar principal</button>
+        </div>
+        <div class="relative w-full h-40"><canvas id="canvas-gal-status"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EDITAR META MENSAL -->
+  <div id="modal-goal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <form onsubmit="saveMonthlyGoal(event)" class="fintech-card w-full max-w-sm rounded-3xl p-6 shadow-2xl animate-pop flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400">Financeiro</p>
+          <h3 class="text-lg font-black text-slate-900 dark:text-white">Definir Meta do Mês</h3>
+        </div>
+        <button type="button" onclick="closeGoalModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-xs">✕</button>
+      </div>
       <div>
-        <label class="block text-xs font-extrabold text-slate-700 mb-1">Senha Mestra</label>
-        <input id="modal-master-password-input" type="password" required placeholder="Digite a senha mestra..." class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Valor da meta (R$)</label>
+        <input id="goal-input" type="number" step="0.01" min="1" required placeholder="Ex: 2000" class="w-full px-4 py-3 rounded-2xl fintech-input text-base font-black tabular-nums focus:outline-none focus:ring-2 focus:ring-sky-500" />
       </div>
+      <button type="submit" class="w-full py-3.5 rounded-2xl bg-sky-500 text-slate-950 font-black text-xs shadow active:scale-95">
+        Salvar Meta
+      </button>
+    </form>
+  </div>
 
-      <p id="modal-master-auth-error" class="hidden text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-2xl p-3"></p>
-
-      <button id="btn-modal-master-login" type="submit" class="w-full py-3.5 rounded-2xl bg-slate-900 text-white font-extrabold text-sm shadow active:scale-95">
+  <!-- MODAL DE SENHA MESTRA -->
+  <div id="modal-master-auth" class="hidden fixed inset-0 z-[9999] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <form onsubmit="submitMasterAuthModal(event)" class="fintech-card w-full max-w-sm rounded-3xl p-6 shadow-2xl animate-pop flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="inline-block text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 mb-1">Área Restrita</span>
+          <h3 class="text-lg font-black text-slate-900 dark:text-white">Painel do Administrador</h3>
+        </div>
+        <button type="button" onclick="closeMasterAuthModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-xs">✕</button>
+      </div>
+      <div>
+        <label class="block text-xs font-extrabold text-slate-700 dark:text-slate-300 mb-1">Senha Mestra</label>
+        <input id="modal-master-password-input" type="password" required placeholder="Digite a senha mestra..." class="w-full px-4 py-3 rounded-2xl fintech-input text-sm font-bold focus:outline-none focus:ring-2 focus:ring-sky-500" />
+      </div>
+      <p id="modal-master-auth-error" class="hidden text-xs font-bold text-red-600 dark:text-red-400 bg-red-500/10 border border-red-500/25 rounded-2xl p-3"></p>
+      <button id="btn-modal-master-login" type="submit" class="w-full py-3.5 rounded-2xl bg-slate-900 dark:bg-sky-500 text-white dark:text-slate-950 font-extrabold text-xs shadow active:scale-95">
         Entrar no Painel
       </button>
     </form>
   </div>
 
-  <!-- MODAL DE LICENÇA / CHAVE DE 30 DIAS (COM CADEADO NO CANTO SUPERIOR DIREITO) -->
-  <div id="modal-license" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl animate-pop flex flex-col gap-4 my-auto">
+  <!-- MODAL DE LICENÇA / CHAVE DE 30 DIAS -->
+  <div id="modal-license" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="fintech-card w-full max-w-sm rounded-3xl p-6 shadow-2xl animate-pop flex flex-col gap-4 my-auto">
       <div class="flex items-start justify-between gap-2">
         <div>
-          <span class="inline-block text-[11px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 mb-2">Acesso por 30 dias</span>
-          <h3 id="license-modal-title" class="text-xl font-black text-slate-900">Ativar Chave de Acesso</h3>
-          <p id="license-modal-desc" class="text-xs text-slate-500 mt-1 leading-relaxed">Digite a chave enviada para liberar o uso por 30 dias a partir da ativação.</p>
+          <span class="inline-block text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-700 dark:text-sky-300 mb-2">Acesso por 30 dias</span>
+          <h3 id="license-modal-title" class="text-lg font-black text-slate-900 dark:text-white">Ativar Chave de Acesso</h3>
+          <p id="license-modal-desc" class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">Digite a chave enviada para liberar o uso por 30 dias.</p>
         </div>
-
         <div class="flex items-center gap-1.5 shrink-0">
-          <!-- Ícone de cadeado no canto da janela de verificação -->
-          <button type="button" onclick="openMasterAuthModal()" aria-label="Acesso Administrador" title="Acesso Administrador" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center active:scale-90 transition">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-            </svg>
+          <button type="button" onclick="openMasterAuthModal()" aria-label="Acesso Administrador" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center active:scale-90 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
           </button>
-          <button type="button" id="btn-close-license-modal" onclick="closeLicenseModalIfAllowed()" class="hidden w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+          <button type="button" id="btn-close-license-modal" onclick="closeLicenseModalIfAllowed()" class="hidden w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-xs">✕</button>
         </div>
       </div>
 
       <form onsubmit="submitLicenseKey(event)" class="flex flex-col gap-3">
         <div>
-          <label class="block text-xs font-extrabold text-slate-700 mb-1">Chave de Acesso</label>
-          <input id="license-key-input" type="text" required autocomplete="off" placeholder="Ex: ALUGUEL-30D-01" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm font-bold uppercase tracking-wider text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          <label class="block text-xs font-extrabold text-slate-700 dark:text-slate-300 mb-1">Chave de Acesso</label>
+          <input id="license-key-input" type="text" required autocomplete="off" placeholder="Ex: ALUGUEL-30D-01" class="w-full px-4 py-3 rounded-2xl fintech-input text-sm font-bold uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-sky-500" />
         </div>
-
-        <p id="license-error-msg" class="hidden text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-2xl p-3"></p>
-
-        <button id="btn-submit-license" type="submit" class="w-full py-3.5 rounded-2xl bg-slate-900 text-white font-extrabold text-sm shadow active:scale-95 transition">
+        <p id="license-error-msg" class="hidden text-xs font-bold text-red-600 dark:text-red-400 bg-red-500/10 border border-red-500/25 rounded-2xl p-3"></p>
+        <button id="btn-submit-license" type="submit" class="w-full py-3.5 rounded-2xl bg-slate-900 dark:bg-sky-500 text-white dark:text-slate-950 font-extrabold text-xs shadow active:scale-95 transition">
           Validar e Liberar (30 dias)
         </button>
       </form>
     </div>
   </div>
 
-  <!-- =========================================================
-       MODAIS
-  ========================================================== -->
   <!-- MODAL RÁPIDO DE ESTOQUE -->
-  <div id="modal-stock" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
-    <form onsubmit="saveQuickStock(event)" class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl animate-pop flex flex-col gap-4">
+  <div id="modal-stock" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <form onsubmit="saveQuickStock(event)" class="fintech-card w-full max-w-sm rounded-3xl p-6 shadow-2xl animate-pop flex flex-col gap-4">
       <div class="flex items-center justify-between">
         <div>
-          <span class="inline-block text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 mb-1">Controle de Estoque</span>
-          <h3 id="stock-modal-prod-name" class="text-lg font-black text-slate-900">Produto</h3>
+          <span class="inline-block text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-700 dark:text-sky-300 mb-1">Controle de Estoque</span>
+          <h3 id="stock-modal-prod-name" class="text-base font-black text-slate-900 dark:text-white">Produto</h3>
         </div>
-        <button type="button" onclick="closeStockModal()" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+        <button type="button" onclick="closeStockModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-xs">✕</button>
       </div>
-
       <input type="hidden" id="stock-modal-prod-id" />
-
-      <div>
-        <label class="block text-xs font-extrabold text-slate-700 mb-1.5">Quantidade disponível</label>
-        <div class="flex items-center justify-center gap-4 my-2">
-          <button type="button" onclick="stepQuickStock(-5)" class="px-3 py-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-black active:scale-90">-5</button>
-          <button type="button" onclick="stepQuickStock(-1)" class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-800 text-xl font-black active:scale-90">−</button>
-          <input id="stock-modal-qty-input" type="number" step="1" min="0" required class="w-24 text-center py-2.5 rounded-2xl border border-slate-300 text-2xl font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
-          <button type="button" onclick="stepQuickStock(1)" class="w-12 h-12 rounded-2xl bg-slate-900 text-white text-xl font-black active:scale-90">+</button>
-          <button type="button" onclick="stepQuickStock(5)" class="px-3 py-2.5 rounded-xl bg-sky-50 text-sky-700 border border-sky-200 text-xs font-black active:scale-90">+5</button>
-        </div>
+      <div class="flex items-center justify-center gap-3 my-2">
+        <button type="button" onclick="stepQuickStock(-5)" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-black active:scale-90">-5</button>
+        <button type="button" onclick="stepQuickStock(-1)" class="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xl font-black active:scale-90">−</button>
+        <input id="stock-modal-qty-input" type="number" step="1" min="0" required class="w-20 text-center py-2.5 rounded-2xl fintech-input text-2xl font-black tabular-nums focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        <button type="button" onclick="stepQuickStock(1)" class="w-11 h-11 rounded-2xl bg-slate-900 dark:bg-sky-500 text-white dark:text-slate-950 text-xl font-black active:scale-90">+</button>
+        <button type="button" onclick="stepQuickStock(5)" class="px-3 py-2.5 rounded-xl bg-sky-500/15 text-sky-700 dark:text-sky-300 text-xs font-black active:scale-90">+5</button>
       </div>
-
-      <button type="submit" class="w-full py-3.5 rounded-2xl bg-sky-600 text-white font-extrabold text-sm shadow active:scale-95">
+      <button type="submit" class="w-full py-3.5 rounded-2xl bg-sky-500 text-slate-950 font-black text-xs shadow active:scale-95">
         Salvar Estoque
       </button>
     </form>
   </div>
 
-
-  <div id="modal-qty" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
-    <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl animate-pop">
+  <!-- MODAL DE QUANTIDADE NO CATÁLOGO -->
+  <div id="modal-qty" class="hidden fixed inset-0 z-40 bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="fintech-card w-full max-w-sm rounded-3xl p-6 shadow-2xl animate-pop">
       <div class="flex items-center gap-3.5 mb-5">
-        <img id="modal-prod-img" class="w-16 h-16 rounded-2xl object-cover bg-slate-100 border border-slate-200" />
+        <img id="modal-prod-img" class="w-16 h-16 rounded-2xl object-cover bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
         <div>
-          <h3 id="modal-prod-name" class="text-lg font-black text-slate-900 leading-tight">Produto</h3>
-          <p id="modal-prod-price" class="text-sm font-bold text-emerald-600 mt-0.5">R$ 0,00</p>
+          <h3 id="modal-prod-name" class="text-base font-black text-slate-900 dark:text-white leading-tight">Produto</h3>
+          <p id="modal-prod-price" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 mt-1 tabular-nums">R$ 0,00</p>
         </div>
       </div>
-
       <div class="flex items-center justify-center gap-6 my-6">
-        <button onclick="changeModalQty(-1)" class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-800 text-2xl font-black active:scale-90">−</button>
-        <span id="modal-qty-value" class="text-4xl font-black text-slate-900 w-12 text-center">1</span>
-        <button onclick="changeModalQty(1)" class="w-14 h-14 rounded-2xl bg-slate-900 text-white text-2xl font-black active:scale-90">+</button>
+        <button onclick="changeModalQty(-1)" class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-white text-2xl font-black active:scale-90">−</button>
+        <span id="modal-qty-value" class="text-4xl font-black text-slate-900 dark:text-white w-12 text-center tabular-nums">1</span>
+        <button onclick="changeModalQty(1)" class="w-14 h-14 rounded-2xl bg-slate-900 dark:bg-sky-500 text-white dark:text-slate-950 text-2xl font-black active:scale-90">+</button>
       </div>
-
       <div class="flex gap-2.5">
-        <button onclick="closeQtyModal()" class="flex-1 py-3.5 rounded-2xl bg-slate-100 text-slate-700 font-bold text-sm">Cancelar</button>
-        <button onclick="addProductToCart()" class="flex-2 py-3.5 px-6 rounded-2xl bg-emerald-600 text-white font-extrabold text-base shadow-md active:scale-95">Adicionar</button>
+        <button onclick="closeQtyModal()" class="flex-1 py-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs">Cancelar</button>
+        <button onclick="addProductToCart()" class="flex-1 py-3.5 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow-md active:scale-95">Adicionar</button>
       </div>
     </div>
   </div>
 
-  <!-- MENU DA ENGRENAGEM (SEM O PAINEL ADM) -->
-  <div id="modal-settings" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
-    <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl animate-pop">
+  <!-- MENU DA ENGRENAGEM -->
+  <div id="modal-settings" class="hidden fixed inset-0 z-40 bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="fintech-card w-full max-w-sm rounded-3xl p-5 shadow-2xl animate-pop">
       <div class="flex items-center justify-between mb-4 px-1">
-        <h3 class="text-lg font-black text-slate-900">Menu de Gestão</h3>
-        <button onclick="closeSettingsMenu()" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+        <h3 class="text-base font-black text-slate-900 dark:text-white">Menu de Gestão</h3>
+        <button onclick="closeSettingsMenu()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-xs">✕</button>
       </div>
 
       <div class="flex flex-col gap-2.5">
-        <button onclick="openAdminSection('debtors')" class="w-full p-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-between text-left active:scale-98">
+        <button onclick="openAdminSection('finance')" class="w-full p-4 rounded-2xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-between text-left active:scale-[0.98]">
           <div>
-            <p class="font-extrabold text-amber-950 text-base">📋 Inadimplentes (Fiado)</p>
-            <p class="text-xs text-amber-700">Ver quem falta pagar e dar baixa</p>
+            <p class="font-extrabold text-slate-900 dark:text-white text-sm">Financeiro</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Gráficos, metas e recebimentos</p>
           </div>
-          <span class="text-amber-700 font-bold">→</span>
+          <span class="text-sky-600 dark:text-sky-400 font-bold">→</span>
         </button>
 
-        <button onclick="openAdminSection('history')" class="w-full p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between text-left active:scale-98">
+        <button onclick="openAdminSection('history')" class="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/70 flex items-center justify-between text-left active:scale-[0.98]">
           <div>
-            <p class="font-extrabold text-slate-900 text-base">📊 Histórico de Vendas</p>
-            <p class="text-xs text-slate-500">Dividido por mês, totais e exclusão</p>
+            <p class="font-extrabold text-slate-900 dark:text-white text-sm">Histórico de Vendas</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Dividido por mês, totais e exclusão</p>
           </div>
           <span class="text-slate-400 font-bold">→</span>
         </button>
 
-        <button onclick="openAdminSection('products')" class="w-full p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between text-left active:scale-98">
+        <button onclick="openAdminSection('products')" class="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/70 flex items-center justify-between text-left active:scale-[0.98]">
           <div>
-            <p class="font-extrabold text-slate-900 text-base">📦 Registrar Produtos</p>
-            <p class="text-xs text-slate-500">Cadastrar itens, preços e fotos</p>
+            <p class="font-extrabold text-slate-900 dark:text-white text-sm">Registrar Produtos</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Cadastrar itens, preços e estoque</p>
           </div>
           <span class="text-slate-400 font-bold">→</span>
         </button>
 
-        <button onclick="openAdminSection('pix')" class="w-full p-4 rounded-2xl bg-teal-50 border border-teal-200 flex items-center justify-between text-left active:scale-98">
+        <button onclick="openAdminSection('pix')" class="w-full p-4 rounded-2xl bg-teal-500/10 border border-teal-500/20 flex items-center justify-between text-left active:scale-[0.98]">
           <div>
-            <p class="font-extrabold text-teal-950 text-base">💠 Configurar Chave PIX</p>
-            <p class="text-xs text-teal-700">Receber valor exato direto na conta</p>
+            <p class="font-extrabold text-teal-800 dark:text-teal-300 text-sm">Configurar Chave PIX</p>
+            <p class="text-[11px] text-teal-700/80 dark:text-teal-300/80">Receber valor exato direto na conta</p>
           </div>
-          <span class="text-teal-700 font-bold">→</span>
+          <span class="text-teal-600 dark:text-teal-400 font-bold">→</span>
         </button>
       </div>
     </div>
   </div>
 
-  <div id="modal-pix" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl text-center animate-pop">
-      <h3 class="text-xl font-black text-slate-900">Pagamento via PIX</h3>
-      <p id="pix-modal-amount" class="text-2xl font-black text-teal-600 mt-1">R$ 0,00</p>
-      <p id="pix-modal-receiver" class="text-xs font-semibold text-slate-500 mt-0.5 mb-4"></p>
-
+  <!-- MODAL PIX -->
+  <div id="modal-pix" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="fintech-card w-full max-w-sm rounded-3xl p-6 shadow-2xl text-center animate-pop">
+      <h3 class="text-lg font-black text-slate-900 dark:text-white">Pagamento via PIX</h3>
+      <p id="pix-modal-amount" class="text-2xl font-black text-teal-600 dark:text-teal-400 mt-1 tabular-nums">R$ 0,00</p>
+      <p id="pix-modal-receiver" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5 mb-4"></p>
       <div id="qrcode-container" class="flex justify-center p-4 bg-white border-2 border-slate-100 rounded-2xl mx-auto w-fit mb-4"></div>
-
-      <button onclick="copyPixCode()" class="w-full py-3 rounded-xl bg-teal-600 text-white font-extrabold text-xs mb-2.5 active:scale-95 shadow-sm">
-        📋 Copiar Código PIX Copia e Cola
+      <button onclick="copyPixCode()" class="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-extrabold text-xs mb-2.5 active:scale-95 shadow-sm">
+        Copiar Código PIX Copia e Cola
       </button>
-
       <button id="btn-pix-confirm-debtors" onclick="confirmPixPaidForSelectedDebtors()" class="hidden w-full py-3 rounded-xl bg-emerald-600 text-white font-extrabold text-xs mb-2.5 active:scale-95 shadow-sm">
-        ✅ Pagamento Recebido (Dar Baixa)
+        Pagamento Recebido (Dar Baixa)
       </button>
-
-      <button onclick="closePixModal()" class="w-full py-3.5 rounded-2xl bg-slate-100 text-slate-800 font-extrabold text-sm">
+      <button onclick="closePixModal()" class="w-full py-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-extrabold text-xs">
         Fechar
       </button>
     </div>
@@ -600,10 +847,41 @@
     let currentPixPayload = "";
     let selectedMonthKey = "";
     let confirmClearAllStep = false;
+    let pendingPixDebtorIds = [];
+    let selectedDebtorSaleIds = new Set();
+
+    // Estado de UI Financeiro / Gráficos
+    let mainChartKey = localStorage.getItem("mc_main_chart_key") || "products"; // products | weekdays | status
+    let mainChartType = localStorage.getItem("mc_main_chart_type") || "bar";    // bar | line | doughnut
+    let monthlyGoal = 1000;
+    let chartInstances = { main: null, products: null, weekdays: null, status: null };
 
     const DEFAULT_IMG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='1.5'><rect x='3' y='3' width='18' height='18' rx='4'/><circle cx='8.5' cy='8.5' r='1.5'/><path d='M21 15l-5-5L5 21'/></svg>";
 
+    function isDark() {
+      return document.documentElement.classList.contains("dark");
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const nowDark = !html.classList.contains("dark");
+      html.classList.toggle("dark", nowDark);
+      localStorage.setItem("mc_theme", nowDark ? "dark" : "light");
+      const meta = document.getElementById("meta-theme-color");
+      if (meta) meta.setAttribute("content", nowDark ? "#070b14" : "#f4f6fa");
+      // Re-renderizar gráficos se a tela Financeiro estiver aberta
+      if (!document.getElementById("admin-finance").classList.contains("hidden")) {
+        renderFinanceCharts();
+      }
+      if (!document.getElementById("modal-charts-gallery").classList.contains("hidden")) {
+        renderGalleryCharts();
+      }
+    }
+
     window.addEventListener("DOMContentLoaded", async () => {
+      const meta = document.getElementById("meta-theme-color");
+      if (meta) meta.setAttribute("content", isDark() ? "#070b14" : "#f4f6fa");
+
       document.querySelectorAll('[onclick="openMasterAuthModal()"]').forEach(btn => {
         btn.addEventListener("click", (e) => {
           e.preventDefault();
@@ -611,6 +889,7 @@
           openMasterAuthModal();
         });
       });
+
       const allowed = await ensureLicenseAccess();
       if (allowed) {
         await loadAllData();
@@ -639,16 +918,13 @@
     function getMonthKey(dateStr) {
       const d = new Date(dateStr);
       if (isNaN(d.getTime())) return "0000-00";
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, "0");
-      return `${y}-${m}`;
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
     }
 
     function formatMonthLabel(monthKey) {
       if (!monthKey || monthKey === "0000-00") return "Sem data";
       const [y, m] = monthKey.split("-");
-      const d = new Date(Number(y), Number(m) - 1, 1);
-      const raw = d.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+      const raw = new Date(Number(y), Number(m) - 1, 1).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
       return raw.charAt(0).toUpperCase() + raw.slice(1);
     }
 
@@ -669,6 +945,9 @@
       }
     }
 
+    // =========================================================
+    // LICENÇAS E ACESSO (INTACTO)
+    // =========================================================
     function openLicenseLockModal(reasonMsg = "", allowClose = false) {
       const errEl = document.getElementById("license-error-msg");
       const titleEl = document.getElementById("license-modal-title");
@@ -693,71 +972,45 @@
       } else {
         errEl.classList.add("hidden");
       }
-
       document.getElementById("modal-license").classList.remove("hidden");
       setTimeout(() => document.getElementById("license-key-input").focus(), 60);
     }
 
     function closeLicenseModalIfAllowed() {
-      if (activeLicense) {
-        document.getElementById("modal-license").classList.add("hidden");
-      }
+      if (activeLicense) document.getElementById("modal-license").classList.add("hidden");
     }
 
     async function validateLicenseInDb(rawKey, activateIfFirstUse) {
       const cleanKey = (rawKey || "").trim().toUpperCase();
       if (!cleanKey) return { ok: false, message: "Informe uma chave válida." };
 
-      const { data, error } = await sb
-        .from("licencas_acesso")
-        .select("*")
-        .eq("chave", cleanKey)
-        .maybeSingle();
-
-      if (error) {
-        return { ok: false, message: "Erro ao consultar licenças no Supabase: " + error.message };
-      }
-      if (!data) {
-        return { ok: false, message: "Chave não encontrada no banco de dados." };
-      }
-      if (data.ativa === false) {
-        return { ok: false, message: "Esta chave foi desativada pelo administrador." };
-      }
+      const { data, error } = await sb.from("licencas_acesso").select("*").eq("chave", cleanKey).maybeSingle();
+      if (error) return { ok: false, message: "Erro ao consultar licenças no Supabase: " + error.message };
+      if (!data) return { ok: false, message: "Chave não encontrada no banco de dados." };
+      if (data.ativa === false) return { ok: false, message: "Esta chave foi desativada pelo administrador." };
 
       const now = new Date();
       let expiraEm = data.expira_em ? new Date(data.expira_em) : null;
 
       if (!expiraEm) {
-        if (!activateIfFirstUse) {
-          return { ok: false, message: "Chave ainda não ativada." };
-        }
+        if (!activateIfFirstUse) return { ok: false, message: "Chave ainda não ativada." };
         const ativadaEm = now;
         expiraEm = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
         const { data: updated, error: updErr } = await sb
           .from("licencas_acesso")
-          .update({
-            ativada_em: ativadaEm.toISOString(),
-            expira_em: expiraEm.toISOString()
-          })
+          .update({ ativada_em: ativadaEm.toISOString(), expira_em: expiraEm.toISOString() })
           .eq("id", data.id)
           .select("*")
           .single();
-
-        if (updErr) {
-          return { ok: false, message: "Erro ao ativar prazo de 30 dias: " + updErr.message };
-        }
+        if (updErr) return { ok: false, message: "Erro ao ativar prazo de 30 dias: " + updErr.message };
         data.ativada_em = updated.ativada_em;
         data.expira_em = updated.expira_em;
         expiraEm = new Date(updated.expira_em);
       }
 
       if (now.getTime() >= expiraEm.getTime()) {
-        return {
-          ok: false,
-          message: `Chave expirada em ${formatDateBr(expiraEm.toISOString())}. Solicite uma nova chave.`
-        };
+        return { ok: false, message: `Chave expirada em ${formatDateBr(expiraEm.toISOString())}. Solicite uma nova chave.` };
       }
-
       return { ok: true, license: data };
     }
 
@@ -775,7 +1028,6 @@
               openLicenseLockModal(`Seu acesso de 30 dias expirou em ${formatDateBr(parsed.expira_em)}.`, false);
               return false;
             }
-
             const check = await validateLicenseInDb(parsed.chave, false);
             if (check.ok) {
               activeLicense = check.license;
@@ -783,19 +1035,11 @@
               updateLicenseBadge();
               return true;
             }
-
-            if (
-              localExp &&
-              Date.now() < localExp &&
-              !check.message.includes("não encontrada") &&
-              !check.message.includes("desativada") &&
-              !check.message.includes("expirada")
-            ) {
+            if (localExp && Date.now() < localExp && !check.message.includes("não encontrada") && !check.message.includes("desativada") && !check.message.includes("expirada")) {
               activeLicense = parsed;
               updateLicenseBadge();
               return true;
             }
-
             localStorage.removeItem(LICENSE_STORAGE_KEY);
             activeLicense = null;
             updateLicenseBadge();
@@ -806,7 +1050,6 @@
           localStorage.removeItem(LICENSE_STORAGE_KEY);
         }
       }
-
       activeLicense = null;
       updateLicenseBadge();
       openLicenseLockModal("", false);
@@ -818,11 +1061,9 @@
       const input = document.getElementById("license-key-input");
       const btn = document.getElementById("btn-submit-license");
       const errEl = document.getElementById("license-error-msg");
-
       errEl.classList.add("hidden");
       btn.disabled = true;
       btn.textContent = "Validando...";
-
       try {
         const result = await validateLicenseInDb(input.value, true);
         if (!result.ok) {
@@ -830,7 +1071,6 @@
           errEl.classList.remove("hidden");
           return;
         }
-
         activeLicense = result.license;
         localStorage.setItem(LICENSE_STORAGE_KEY, JSON.stringify(activeLicense));
         updateLicenseBadge();
@@ -838,7 +1078,7 @@
         input.value = "";
         cart = [];
         selectedMonthKey = "";
-        showToast(`✅ Acesso liberado até ${formatDateBr(activeLicense.expira_em)}!`);
+        showToast(`Acesso liberado até ${formatDateBr(activeLicense.expira_em)}`);
         await loadAllData();
       } finally {
         btn.disabled = false;
@@ -846,16 +1086,13 @@
       }
     }
 
+    // =========================================================
+    // PAINEL MESTRE (INTACTO)
+    // =========================================================
     async function getStoredMasterPassword() {
       try {
-        const { data, error } = await sb
-          .from("config_sistema")
-          .select("valor")
-          .eq("chave", "senha_mestra")
-          .maybeSingle();
-        if (!error && data && data.valor) {
-          return data.valor;
-        }
+        const { data, error } = await sb.from("config_sistema").select("valor").eq("chave", "senha_mestra").maybeSingle();
+        if (!error && data && data.valor) return data.valor;
       } catch (_) {}
       return DEFAULT_MASTER_PASS;
     }
@@ -867,7 +1104,6 @@
       if (!modal) return;
       if (errEl) errEl.classList.add("hidden");
       if (input) input.value = "";
-      modal.style.zIndex = "9999";
       modal.classList.remove("hidden");
       setTimeout(() => { if (input) input.focus(); }, 60);
     }
@@ -881,11 +1117,9 @@
       const passInput = document.getElementById("modal-master-password-input");
       const errEl = document.getElementById("modal-master-auth-error");
       const btn = document.getElementById("btn-modal-master-login");
-
       errEl.classList.add("hidden");
       btn.disabled = true;
       btn.textContent = "Entrando...";
-
       try {
         const currentPass = await getStoredMasterPassword();
         if (passInput.value !== currentPass) {
@@ -893,7 +1127,6 @@
           errEl.classList.remove("hidden");
           return;
         }
-
         passInput.value = "";
         closeMasterAuthModal();
         document.getElementById("modal-license").classList.add("hidden");
@@ -909,19 +1142,14 @@
 
     function exitMasterPanel() {
       hideAllScreens();
-      if (activeLicense) {
-        document.getElementById("screen-home").classList.remove("hidden");
-      } else {
-        openLicenseLockModal("", false);
-      }
+      if (activeLicense) document.getElementById("screen-home").classList.remove("hidden");
+      else openLicenseLockModal("", false);
     }
 
     function fillRandomKey() {
       const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
       let code = "LOC-30D-";
-      for (let i = 0; i < 4; i++) {
-        code += chars.charAt(Math.floor(Math.random() * chars.length));
-      }
+      for (let i = 0; i < 4; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
       document.getElementById("new-lic-key").value = code;
     }
 
@@ -930,20 +1158,15 @@
       const cliente_nome = document.getElementById("new-lic-client").value.trim();
       const locacao_id = document.getElementById("new-lic-locacao").value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "_");
       const chave = document.getElementById("new-lic-key").value.trim().toUpperCase();
-
       if (!cliente_nome || !locacao_id || !chave) return;
-
       try {
-        const { error } = await sb.from("licencas_acesso").insert([
-          { cliente_nome, locacao_id, chave, ativa: true }
-        ]);
+        const { error } = await sb.from("licencas_acesso").insert([{ cliente_nome, locacao_id, chave, ativa: true }]);
         if (error) throw error;
-
         document.getElementById("new-lic-client").value = "";
         document.getElementById("new-lic-locacao").value = "";
         fillRandomKey();
         await loadMasterLicenses();
-        showToast(`✅ Chave ${chave} criada!`);
+        showToast(`Chave ${chave} criada!`);
       } catch (err) {
         console.error(err);
         showToast("Erro ao criar chave (verifique se o código já existe).");
@@ -953,55 +1176,43 @@
     async function loadMasterLicenses() {
       const list = document.getElementById("master-licenses-list");
       list.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Carregando chaves...</p>`;
-
       try {
-        const { data, error } = await sb
-          .from("licencas_acesso")
-          .select("*")
-          .order("criada_em", { ascending: false });
-
+        const { data, error } = await sb.from("licencas_acesso").select("*").order("criada_em", { ascending: false });
         if (error) throw error;
         if (!data || !data.length) {
           list.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Nenhuma chave cadastrada.</p>`;
           return;
         }
-
         const now = Date.now();
         list.innerHTML = data.map(lic => {
           const expTime = lic.expira_em ? new Date(lic.expira_em).getTime() : null;
           let statusBadge = "";
-          if (!lic.ativa) {
-            statusBadge = `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-red-100 text-red-700">Bloqueada</span>`;
-          } else if (!expTime) {
-            statusBadge = `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">Aguardando 1º uso</span>`;
-          } else if (now >= expTime) {
-            statusBadge = `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Expirada (${formatDateBr(lic.expira_em)})</span>`;
-          } else {
-            statusBadge = `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Ativa até ${formatDateBr(lic.expira_em)}</span>`;
-          }
+          if (!lic.ativa) statusBadge = `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-red-500/15 text-red-600 dark:text-red-400">Bloqueada</span>`;
+          else if (!expTime) statusBadge = `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-700 dark:text-sky-300">Aguardando 1º uso</span>`;
+          else if (now >= expTime) statusBadge = `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300">Expirada (${formatDateBr(lic.expira_em)})</span>`;
+          else statusBadge = `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">Ativa até ${formatDateBr(lic.expira_em)}</span>`;
 
           return `
-            <div class="bg-white p-3.5 rounded-2xl border border-slate-200 flex flex-col gap-2.5">
+            <div class="fintech-card p-3.5 rounded-2xl flex flex-col gap-2.5">
               <div class="flex items-start justify-between gap-2">
                 <div>
-                  <p class="font-black text-slate-900 text-sm">${lic.cliente_nome || "Sem nome"}</p>
-                  <p class="text-xs font-extrabold text-sky-700 tracking-wide mt-0.5">${lic.chave}</p>
+                  <p class="font-black text-slate-900 dark:text-white text-sm">${lic.cliente_nome || "Sem nome"}</p>
+                  <p class="text-xs font-extrabold text-sky-600 dark:text-sky-400 tracking-wide mt-0.5">${lic.chave}</p>
                   <p class="text-[11px] text-slate-400">Conta: <strong>${lic.locacao_id}</strong></p>
                 </div>
                 ${statusBadge}
               </div>
-
-              <div class="flex gap-1.5 flex-wrap pt-1 border-t border-slate-100">
-                <button onclick="copyText('${lic.chave}')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-[11px] font-bold active:scale-95">Copiar Chave</button>
-                <button onclick="renewLicense30Days('${lic.id}')" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 text-[11px] font-extrabold active:scale-95">+30 dias</button>
-                <button onclick="toggleLicenseActive('${lic.id}', ${!lic.ativa})" class="px-2.5 py-1.5 rounded-xl ${lic.ativa ? "bg-amber-50 text-amber-700" : "bg-sky-50 text-sky-700"} text-[11px] font-extrabold active:scale-95">${lic.ativa ? "Bloquear" : "Desbloquear"}</button>
-                <button onclick="deleteLicense('${lic.id}')" class="px-2.5 py-1.5 rounded-xl bg-red-50 text-red-600 text-[11px] font-bold active:scale-95">Excluir</button>
+              <div class="flex gap-1.5 flex-wrap pt-1 border-t border-slate-100 dark:border-slate-800">
+                <button onclick="copyText('${lic.chave}')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-[11px] font-bold active:scale-95">Copiar</button>
+                <button onclick="renewLicense30Days('${lic.id}')" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-extrabold active:scale-95">+30 dias</button>
+                <button onclick="toggleLicenseActive('${lic.id}', ${!lic.ativa})" class="px-2.5 py-1.5 rounded-xl ${lic.ativa ? "bg-amber-500/15 text-amber-700 dark:text-amber-300" : "bg-sky-500/15 text-sky-700 dark:text-sky-300"} text-[11px] font-extrabold active:scale-95">${lic.ativa ? "Bloquear" : "Desbloquear"}</button>
+                <button onclick="deleteLicense('${lic.id}')" class="px-2.5 py-1.5 rounded-xl bg-red-500/15 text-red-600 dark:text-red-400 text-[11px] font-bold active:scale-95">Excluir</button>
               </div>
             </div>`;
         }).join("");
       } catch (err) {
         console.error(err);
-        list.innerHTML = `<p class="text-xs text-red-600 text-center py-4">Erro ao carregar licenças.</p>`;
+        list.innerHTML = `<p class="text-xs text-red-500 text-center py-4">Erro ao carregar licenças.</p>`;
       }
     }
 
@@ -1014,13 +1225,10 @@
       const now = new Date();
       const newExp = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
       try {
-        const { error } = await sb
-          .from("licencas_acesso")
-          .update({ ativa: true, ativada_em: now.toISOString(), expira_em: newExp.toISOString() })
-          .eq("id", id);
+        const { error } = await sb.from("licencas_acesso").update({ ativa: true, ativada_em: now.toISOString(), expira_em: newExp.toISOString() }).eq("id", id);
         if (error) throw error;
         await loadMasterLicenses();
-        showToast(`✅ Renovado até ${formatDateBr(newExp.toISOString())}!`);
+        showToast(`Renovado até ${formatDateBr(newExp.toISOString())}`);
       } catch (err) {
         console.error(err);
         showToast("Erro ao renovar licença.");
@@ -1032,7 +1240,7 @@
         const { error } = await sb.from("licencas_acesso").update({ ativa: newStatus }).eq("id", id);
         if (error) throw error;
         await loadMasterLicenses();
-        showToast(newStatus ? "✅ Chave desbloqueada!" : "🔒 Chave bloqueada!");
+        showToast(newStatus ? "Chave desbloqueada" : "Chave bloqueada");
       } catch (err) {
         console.error(err);
         showToast("Erro ao atualizar status.");
@@ -1056,87 +1264,94 @@
       e.preventDefault();
       const p1 = document.getElementById("new-master-pass").value.trim();
       const p2 = document.getElementById("confirm-master-pass").value.trim();
-      if (p1 !== p2) {
-        showToast("⚠️ As senhas não coincidem!");
-        return;
-      }
-
+      if (p1 !== p2) { showToast("As senhas não coincidem."); return; }
       try {
-        const { error } = await sb
-          .from("config_sistema")
-          .upsert({ chave: "senha_mestra", valor: p1, atualizado_em: new Date().toISOString() });
+        const { error } = await sb.from("config_sistema").upsert({ chave: "senha_mestra", valor: p1, atualizado_em: new Date().toISOString() });
         if (error) throw error;
-
         document.getElementById("new-master-pass").value = "";
         document.getElementById("confirm-master-pass").value = "";
-        showToast("✅ Senha mestra alterada com sucesso!");
+        showToast("Senha mestra alterada.");
       } catch (err) {
         console.error(err);
-        showToast("Erro ao salvar nova senha mestra (confira a tabela config_sistema).");
+        showToast("Erro ao salvar nova senha mestra.");
       }
     }
 
+    // =========================================================
+    // CARREGAMENTO DE DADOS + META MENSAL
+    // =========================================================
     let _lastReloadClick = 0;
     async function reloadAppData() {
       const now = Date.now();
       const icon = document.getElementById("icon-reload-app");
-      if (icon) {
-        icon.classList.add("animate-spin");
-      }
-
-      // Se tocar 2x seguidas em menos de 1.5s, força recarregamento total da página (limpa cache do PWA/tela inicial)
-      if (now - _lastReloadClick < 1500) {
-        window.location.reload();
-        return;
-      }
+      if (icon) icon.classList.add("animate-spin");
+      if (now - _lastReloadClick < 1500) { window.location.reload(); return; }
       _lastReloadClick = now;
-
       try {
         const allowed = await ensureLicenseAccess();
         if (allowed) {
           await loadAllData();
-          showToast("🔄 Dados atualizados!");
+          showToast("Dados atualizados");
         }
       } finally {
-        if (icon) {
-          setTimeout(() => icon.classList.remove("animate-spin"), 450);
-        }
+        if (icon) setTimeout(() => icon.classList.remove("animate-spin"), 450);
       }
+    }
+
+    async function loadMonthlyGoal() {
+      const locId = getActiveLocacaoId();
+      const localKey = `mc_meta_vendas_${locId}`;
+      const localVal = Number(localStorage.getItem(localKey));
+      if (Number.isFinite(localVal) && localVal > 0) monthlyGoal = localVal;
+      try {
+        const { data, error } = await sb
+          .from("config_sistema")
+          .select("valor")
+          .eq("chave", `meta_vendas_${locId}`)
+          .maybeSingle();
+        if (!error && data && data.valor) {
+          const parsed = Number(data.valor);
+          if (Number.isFinite(parsed) && parsed > 0) {
+            monthlyGoal = parsed;
+            localStorage.setItem(localKey, String(parsed));
+          }
+        }
+      } catch (_) {}
     }
 
     async function loadAllData() {
       const dot = document.getElementById("status-dot");
       const txt = document.getElementById("status-text");
       const locId = getActiveLocacaoId();
-
       try {
         const [prodRes, salesRes, pixRes] = await Promise.all([
           sb.from("produtos").select("*").eq("locacao_id", locId).order("nome", { ascending: true }),
           sb.from("vendas").select("*").eq("locacao_id", locId).order("data_venda", { ascending: false }),
           sb.from("config_pix").select("*").eq("locacao_id", locId).maybeSingle()
         ]);
-
         if (prodRes.error) throw prodRes.error;
         if (salesRes.error) throw salesRes.error;
-
         products = prodRes.data || [];
         sales = salesRes.data || [];
         currentPixConfig = (!pixRes.error && pixRes.data)
           ? { key: pixRes.data.chave_pix, name: pixRes.data.nome_recebedor, city: pixRes.data.cidade }
           : null;
-
-        dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500";
+        await loadMonthlyGoal();
+        dot.className = "w-2 h-2 rounded-full bg-emerald-500";
         txt.textContent = "Nuvem Conectada";
       } catch (err) {
         console.error(err);
-        dot.className = "w-2.5 h-2.5 rounded-full bg-red-500";
+        dot.className = "w-2 h-2 rounded-full bg-red-500";
         txt.textContent = "Erro na Nuvem";
-        showToast("Verifique se as tabelas foram criadas no Supabase.");
+        showToast("Verifique sua conexão com o Supabase.");
       }
     }
 
+    // =========================================================
+    // NAVEGAÇÃO
+    // =========================================================
     function hideAllScreens() {
-      ["screen-home", "screen-catalog", "screen-checkout", "screen-admin", "screen-master"].forEach(id => {
+      ["screen-home", "screen-sale-mode", "screen-catalog", "screen-checkout", "screen-admin", "screen-master"].forEach(id => {
         document.getElementById(id).classList.add("hidden");
       });
     }
@@ -1147,21 +1362,25 @@
       cart = [];
     }
 
+    async function openSaleModeScreen() {
+      if (!(await ensureLicenseAccess())) return;
+      hideAllScreens();
+      document.getElementById("screen-sale-mode").classList.remove("hidden");
+    }
+
     async function startSale(mode) {
       if (!(await ensureLicenseAccess())) return;
       saleMode = mode;
       cart = [];
       updateCartBar();
-
       const badge = document.getElementById("sale-mode-badge");
       if (mode === "agora") {
-        badge.textContent = "Venda: AGORA (Pago)";
-        badge.className = "px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-800";
+        badge.textContent = "AGORA • PAGO";
+        badge.className = "px-3.5 py-1.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-emerald-500/15 text-emerald-700 dark:text-emerald-300";
       } else {
-        badge.textContent = "Venda: DEPOIS (Fiado)";
-        badge.className = "px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800";
+        badge.textContent = "DEPOIS • POSTERIOR";
+        badge.className = "px-3.5 py-1.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-amber-500/15 text-amber-700 dark:text-amber-300";
       }
-
       renderCatalog();
       hideAllScreens();
       document.getElementById("screen-catalog").classList.remove("hidden");
@@ -1172,36 +1391,44 @@
       document.getElementById("screen-catalog").classList.remove("hidden");
     }
 
+    // =========================================================
+    // CATÁLOGO E CHECKOUT
+    // =========================================================
+    function getProductStock(p) {
+      if (!p) return 0;
+      const val = Number(p.estoque);
+      return Number.isFinite(val) ? Math.max(0, Math.floor(val)) : 0;
+    }
+
     function renderCatalog() {
       const grid = document.getElementById("catalog-grid");
       if (!products.length) {
         grid.innerHTML = `
-          <div class="col-span-2 bg-white rounded-3xl p-8 text-center border border-slate-200">
-            <p class="text-slate-600 font-bold mb-3">Nenhum produto cadastrado ainda.</p>
-            <button onclick="openAdminSection('products')" class="px-5 py-3 rounded-2xl bg-slate-900 text-white text-sm font-extrabold">Cadastrar Produtos</button>
+          <div class="col-span-2 fintech-card rounded-3xl p-8 text-center">
+            <p class="text-slate-500 dark:text-slate-400 text-xs font-bold mb-3">Nenhum produto cadastrado ainda.</p>
+            <button onclick="openAdminSection('products')" class="px-5 py-3 rounded-2xl bg-slate-900 dark:bg-sky-500 text-white dark:text-slate-950 text-xs font-extrabold">Cadastrar Produtos</button>
           </div>`;
         return;
       }
-
       grid.innerHTML = products.map(p => {
         const stk = getProductStock(p);
         const inCart = cart.find(item => item.id === p.id);
         const remaining = Math.max(0, stk - (inCart ? inCart.qty : 0));
-        const qtyBadge = inCart ? `<span class="absolute top-2.5 right-2.5 bg-slate-900 text-white text-xs font-black px-2.5 py-1 rounded-full shadow">${inCart.qty}x</span>` : "";
+        const qtyBadge = inCart ? `<span class="absolute top-2.5 right-2.5 bg-slate-900 dark:bg-sky-500 text-white dark:text-slate-950 text-[11px] font-black px-2.5 py-0.5 rounded-full shadow">${inCart.qty}x</span>` : "";
         const outOfStock = remaining <= 0;
         const stockTag = outOfStock
-          ? `<span class="text-[11px] font-extrabold text-red-600 bg-red-50 px-2 py-0.5 rounded-full">Esgotado</span>`
-          : `<span class="text-[11px] font-extrabold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-full">${remaining} disp.</span>`;
+          ? `<span class="text-[10px] font-extrabold text-red-600 dark:text-red-400 bg-red-500/10 px-2 py-0.5 rounded-full">Esgotado</span>`
+          : `<span class="text-[10px] font-extrabold text-sky-700 dark:text-sky-300 bg-sky-500/10 px-2 py-0.5 rounded-full tabular-nums">${remaining} disp.</span>`;
         return `
-          <button onclick="openQtyModal('${p.id}')" class="relative bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden flex flex-col text-left active:scale-95 transition ${outOfStock ? "opacity-75" : ""}">
+          <button onclick="openQtyModal('${p.id}')" class="relative fintech-card rounded-3xl overflow-hidden flex flex-col text-left active:scale-95 transition ${outOfStock ? "opacity-60" : ""}">
             ${qtyBadge}
-            <div class="w-full h-36 bg-slate-100 overflow-hidden">
+            <div class="w-full h-32 bg-slate-100 dark:bg-slate-800 overflow-hidden">
               <img src="${p.foto_url || DEFAULT_IMG}" alt="${p.nome}" class="w-full h-full object-cover" onerror="this.src='${DEFAULT_IMG}'" />
             </div>
-            <div class="p-3.5 flex-1 flex flex-col justify-between">
-              <p class="font-extrabold text-slate-900 text-base leading-snug line-clamp-2">${p.nome}</p>
-              <div class="flex items-center justify-between gap-1.5 mt-1.5 flex-wrap">
-                <p class="text-base font-black text-emerald-600">${formatBRL(p.preco)}</p>
+            <div class="p-3 flex-1 flex flex-col justify-between gap-1.5">
+              <p class="font-extrabold text-slate-900 dark:text-white text-xs leading-snug line-clamp-2">${p.nome}</p>
+              <div class="flex items-center justify-between gap-1 flex-wrap">
+                <p class="text-sm font-black text-emerald-600 dark:text-emerald-400 tabular-nums">${formatBRL(p.preco)}</p>
                 ${stockTag}
               </div>
             </div>
@@ -1212,21 +1439,14 @@
     function openQtyModal(productId) {
       selectedProduct = products.find(p => p.id === productId);
       if (!selectedProduct) return;
-
       const stk = getProductStock(selectedProduct);
-      if (stk <= 0) {
-        showToast("⚠️ Produto sem estoque disponível!");
-        return;
-      }
-
+      if (stk <= 0) { showToast("Produto sem estoque disponível."); return; }
       const existing = cart.find(i => i.id === productId);
       modalQty = existing ? Math.min(stk, existing.qty) : 1;
-
       document.getElementById("modal-prod-img").src = selectedProduct.foto_url || DEFAULT_IMG;
       document.getElementById("modal-prod-name").textContent = selectedProduct.nome;
       document.getElementById("modal-prod-price").textContent = `${formatBRL(selectedProduct.preco)} • ${stk} disp.`;
       document.getElementById("modal-qty-value").textContent = modalQty;
-
       document.getElementById("modal-qty").classList.remove("hidden");
     }
 
@@ -1244,32 +1464,20 @@
     function addProductToCart() {
       if (!selectedProduct) return;
       const stk = getProductStock(selectedProduct);
-      if (stk <= 0) {
-        showToast("⚠️ Sem estoque disponível!");
-        return;
-      }
+      if (stk <= 0) { showToast("Sem estoque disponível."); return; }
       const safeQty = Math.min(stk, modalQty);
       const idx = cart.findIndex(i => i.id === selectedProduct.id);
-      if (idx >= 0) {
-        cart[idx].qty = safeQty;
-      } else {
-        cart.push({
-          id: selectedProduct.id,
-          nome: selectedProduct.nome,
-          preco: Number(selectedProduct.preco),
-          qty: safeQty
-        });
-      }
+      if (idx >= 0) cart[idx].qty = safeQty;
+      else cart.push({ id: selectedProduct.id, nome: selectedProduct.nome, preco: Number(selectedProduct.preco), qty: safeQty });
       closeQtyModal();
       updateCartBar();
       renderCatalog();
-      showToast("Adicionado ao pedido!");
+      showToast("Adicionado ao pedido");
     }
 
     function updateCartBar() {
       const totalItems = cart.reduce((acc, i) => acc + i.qty, 0);
       const totalVal = cart.reduce((acc, i) => acc + (i.preco * i.qty), 0);
-
       document.getElementById("cart-count").textContent = totalItems;
       document.getElementById("cart-total").textContent = formatBRL(totalVal);
       document.getElementById("btn-go-checkout").disabled = totalItems === 0;
@@ -1277,42 +1485,37 @@
 
     function goToCheckout() {
       if (!cart.length) return;
-
       const modeLabel = document.getElementById("checkout-mode-label");
       const depoisBox = document.getElementById("checkout-depois-box");
       const agoraBox = document.getElementById("checkout-agora-box");
 
       if (saleMode === "agora") {
         modeLabel.textContent = "PAGAMENTO AGORA";
-        modeLabel.className = "text-xs font-extrabold uppercase px-3 py-1 rounded-full bg-emerald-100 text-emerald-800";
+        modeLabel.className = "text-[11px] font-extrabold uppercase px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300";
         agoraBox.classList.remove("hidden");
         depoisBox.classList.add("hidden");
       } else {
-        modeLabel.textContent = "PAGAR DEPOIS (FIADO)";
-        modeLabel.className = "text-xs font-extrabold uppercase px-3 py-1 rounded-full bg-amber-100 text-amber-800";
+        modeLabel.textContent = "PAGAMENTO POSTERIOR";
+        modeLabel.className = "text-[11px] font-extrabold uppercase px-3 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300";
         depoisBox.classList.remove("hidden");
         agoraBox.classList.add("hidden");
         document.getElementById("client-name-input").value = "";
         renderClientChips();
       }
 
-      const list = document.getElementById("checkout-items-list");
-      list.innerHTML = cart.map(item => `
+      document.getElementById("checkout-items-list").innerHTML = cart.map(item => `
         <div class="py-3 flex items-center justify-between gap-2">
           <div>
-            <p class="font-extrabold text-slate-900 text-base">${item.qty}x ${item.nome}</p>
-            <p class="text-xs text-slate-400">${formatBRL(item.preco)} cada</p>
+            <p class="font-extrabold text-slate-900 dark:text-white text-sm">${item.qty}x ${item.nome}</p>
+            <p class="text-[11px] text-slate-400 tabular-nums">${formatBRL(item.preco)} cada</p>
           </div>
           <div class="flex items-center gap-3">
-            <span class="font-black text-slate-800 text-base">${formatBRL(item.preco * item.qty)}</span>
-            <button onclick="removeFromCheckout('${item.id}')" class="text-red-500 text-xs font-bold px-2 py-1 rounded-lg bg-red-50">Remover</button>
+            <span class="font-black text-slate-900 dark:text-white text-sm tabular-nums">${formatBRL(item.preco * item.qty)}</span>
+            <button onclick="removeFromCheckout('${item.id}')" class="text-red-500 text-[11px] font-bold px-2 py-1 rounded-lg bg-red-500/10">Remover</button>
           </div>
-        </div>
-      `).join("");
+        </div>`).join("");
 
-      const total = cart.reduce((acc, i) => acc + (i.preco * i.qty), 0);
-      document.getElementById("checkout-total-value").textContent = formatBRL(total);
-
+      document.getElementById("checkout-total-value").textContent = formatBRL(cart.reduce((acc, i) => acc + (i.preco * i.qty), 0));
       hideAllScreens();
       document.getElementById("screen-checkout").classList.remove("hidden");
     }
@@ -1320,35 +1523,20 @@
     function removeFromCheckout(id) {
       cart = cart.filter(i => i.id !== id);
       updateCartBar();
-      if (!cart.length) {
-        backToCatalog();
-        renderCatalog();
-      } else {
-        goToCheckout();
-      }
+      if (!cart.length) { backToCatalog(); renderCatalog(); }
+      else goToCheckout();
     }
 
     function renderClientChips() {
-      const uniqueClients = [...new Set(
-        sales
-          .map(s => (s.cliente_nome || "").trim())
-          .filter(n => n && n.toLowerCase() !== "venda rápida")
-      )];
-
+      const uniqueClients = [...new Set(sales.map(s => (s.cliente_nome || "").trim()).filter(n => n && n.toLowerCase() !== "venda rápida"))];
       const wrapper = document.getElementById("saved-clients-wrapper");
       const chips = document.getElementById("saved-clients-chips");
-
-      if (!uniqueClients.length) {
-        wrapper.classList.add("hidden");
-        return;
-      }
-
+      if (!uniqueClients.length) { wrapper.classList.add("hidden"); return; }
       wrapper.classList.remove("hidden");
       chips.innerHTML = uniqueClients.slice(0, 12).map(name => `
-        <button type="button" onclick="selectClientName('${name.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-full bg-white border border-amber-300 text-xs font-extrabold text-amber-900 active:scale-95">
+        <button type="button" onclick="selectClientName(decodeURIComponent('${encodeURIComponent(name)}'))" class="px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-amber-500/40 text-xs font-bold text-amber-800 dark:text-amber-300 active:scale-95">
           ${name}
-        </button>
-      `).join("");
+        </button>`).join("");
     }
 
     function selectClientName(name) {
@@ -1357,14 +1545,12 @@
 
     async function confirmSale() {
       if (!(await ensureLicenseAccess())) return;
-
       const isPaid = saleMode === "agora";
       let clientName = "Venda Rápida";
-
       if (!isPaid) {
         clientName = document.getElementById("client-name-input").value.trim();
         if (!clientName) {
-          showToast("⚠️ Digite o nome do cliente para salvar no fiado!");
+          showToast("Digite o nome do cliente para registrar.");
           document.getElementById("client-name-input").focus();
           return;
         }
@@ -1373,7 +1559,6 @@
       const btn = document.getElementById("btn-confirm-sale");
       btn.disabled = true;
       btn.textContent = "Salvando...";
-
       const nowIso = new Date().toISOString();
       const locId = getActiveLocacaoId();
       const rows = cart.map(item => ({
@@ -1391,21 +1576,15 @@
       try {
         const { error } = await sb.from("vendas").insert(rows);
         if (error) throw error;
-
         for (const item of cart) {
           const prod = products.find(p => p.id === item.id);
           if (prod) {
             const novoEstoque = Math.max(0, getProductStock(prod) - item.qty);
-            await sb
-              .from("produtos")
-              .update({ estoque: novoEstoque })
-              .eq("id", item.id)
-              .eq("locacao_id", locId);
+            await sb.from("produtos").update({ estoque: novoEstoque }).eq("id", item.id).eq("locacao_id", locId);
           }
         }
-
         await loadAllData();
-        showToast(isPaid ? "✅ Venda paga registrada!" : `✅ Fiado registrado para ${clientName}!`);
+        showToast(isPaid ? "Venda paga registrada" : `Pagamento posterior registrado: ${clientName}`);
         goHome();
       } catch (err) {
         console.error(err);
@@ -1416,36 +1595,26 @@
       }
     }
 
-    let pendingPixDebtorIds = [];
-
+    // =========================================================
+    // PIX (INTACTO)
+    // =========================================================
     function renderPixQrModal(amount, pixCfg, debtorIdsToSettle = []) {
       pendingPixDebtorIds = Array.isArray(debtorIdsToSettle) ? debtorIdsToSettle : [];
       currentPixPayload = buildPixPayload(pixCfg.key, pixCfg.name, pixCfg.city, amount);
-
       document.getElementById("pix-modal-amount").textContent = formatBRL(amount);
       document.getElementById("pix-modal-receiver").textContent = `Destino: ${pixCfg.name} (${pixCfg.city})`;
-
       const confirmDebtorBtn = document.getElementById("btn-pix-confirm-debtors");
       if (confirmDebtorBtn) {
         if (pendingPixDebtorIds.length > 0) {
           confirmDebtorBtn.classList.remove("hidden");
-          confirmDebtorBtn.textContent = `✅ Pagamento Recebido (Dar Baixa em ${pendingPixDebtorIds.length})`;
+          confirmDebtorBtn.textContent = `Pagamento Recebido (Dar Baixa em ${pendingPixDebtorIds.length})`;
         } else {
           confirmDebtorBtn.classList.add("hidden");
         }
       }
-
       const container = document.getElementById("qrcode-container");
       container.innerHTML = "";
-      new QRCode(container, {
-        text: currentPixPayload,
-        width: 210,
-        height: 210,
-        colorDark: "#0f172a",
-        colorLight: "#ffffff",
-        correctLevel: QRCode.CorrectLevel.M
-      });
-
+      new QRCode(container, { text: currentPixPayload, width: 200, height: 200, colorDark: "#0f172a", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
       document.getElementById("modal-pix").classList.remove("hidden");
     }
 
@@ -1458,12 +1627,10 @@
 
     function openPixModal() {
       if (!currentPixConfig || !currentPixConfig.key || !currentPixConfig.name || !currentPixConfig.city) {
-        showToast("⚠️ Configure sua chave PIX completa primeiro na engrenagem!");
+        showToast("Configure sua chave PIX primeiro na engrenagem.");
         return;
       }
-
-      const total = cart.reduce((acc, i) => acc + (i.preco * i.qty), 0);
-      renderPixQrModal(total, currentPixConfig);
+      renderPixQrModal(cart.reduce((acc, i) => acc + (i.preco * i.qty), 0), currentPixConfig);
     }
 
     function testSavedPix() {
@@ -1472,11 +1639,7 @@
       const formattedKey = normalizePixKey(rawKey, pixType);
       const name = document.getElementById("pix-name-input").value.trim();
       const city = document.getElementById("pix-city-input").value.trim();
-
-      if (!formattedKey || !name || !city) {
-        showToast("⚠️ Preencha chave, nome e cidade antes de testar.");
-        return;
-      }
+      if (!formattedKey || !name || !city) { showToast("Preencha chave, nome e cidade antes de testar."); return; }
       renderPixQrModal(1.00, { key: formattedKey, name, city });
     }
 
@@ -1490,42 +1653,23 @@
     function copyPixCode() {
       if (!currentPixPayload) return;
       navigator.clipboard.writeText(currentPixPayload);
-      showToast("✅ Código PIX Copia e Cola copiado!");
+      showToast("Código PIX Copia e Cola copiado");
     }
 
     function buildPixPayload(key, merchantName, merchantCity, amount) {
       const formatField = (id, val) => id + String(val.length).padStart(2, "0") + val;
-      const cleanStr = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9 ]/g, "").trim();
-
+      const cleanStr = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-zA-Z0-9 ]/g, "").trim();
       const name = cleanStr(merchantName || "VENDEDOR").substring(0, 25) || "VENDEDOR";
       const city = cleanStr(merchantCity || "SAO PAULO").substring(0, 15) || "SAO PAULO";
       const amountStr = Number(amount).toFixed(2);
-
-      const gui = formatField("00", "br.gov.bcb.pix");
-      const keyField = formatField("01", key.trim());
-      const merchantAccountInfo = formatField("26", gui + keyField);
-
-      let payload =
-        formatField("00", "01") +
-        merchantAccountInfo +
-        formatField("52", "0000") +
-        formatField("53", "986") +
-        formatField("54", amountStr) +
-        formatField("58", "BR") +
-        formatField("59", name) +
-        formatField("60", city) +
-        formatField("62", formatField("05", "***")) +
-        "6304";
-
+      const merchantAccountInfo = formatField("26", formatField("00", "br.gov.bcb.pix") + formatField("01", key.trim()));
+      let payload = formatField("00", "01") + merchantAccountInfo + formatField("52", "0000") + formatField("53", "986") + formatField("54", amountStr) + formatField("58", "BR") + formatField("59", name) + formatField("60", city) + formatField("62", formatField("05", "***")) + "6304";
       let crc = 0xFFFF;
       for (let i = 0; i < payload.length; i++) {
         crc ^= payload.charCodeAt(i) << 8;
-        for (let j = 0; j < 8; j++) {
-          crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
-        }
+        for (let j = 0; j < 8; j++) crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
       }
-      const crcHex = (crc & 0xFFFF).toString(16).toUpperCase().padStart(4, "0");
-      return payload + crcHex;
+      return payload + (crc & 0xFFFF).toString(16).toUpperCase().padStart(4, "0");
     }
 
     function detectPixType(key) {
@@ -1542,30 +1686,13 @@
       const type = document.getElementById("pix-type-select").value;
       const input = document.getElementById("pix-key-input");
       const hint = document.getElementById("pix-key-hint");
-
       const map = {
-        celular: {
-          ph: "Ex: +5511999999999",
-          hint: "Celular deve começar com +55 seguido do DDD e número (ex: +5511988887777)."
-        },
-        cpf: {
-          ph: "Ex: 12345678900",
-          hint: "Digite os 11 números do CPF sem pontos ou traços."
-        },
-        cnpj: {
-          ph: "Ex: 12345678000199",
-          hint: "Digite os 14 números do CNPJ sem pontos, barra ou traço."
-        },
-        email: {
-          ph: "Ex: seuemail@dominio.com",
-          hint: "Digite o e-mail exato cadastrado como chave PIX no seu banco."
-        },
-        aleatoria: {
-          ph: "Ex: 123e4567-e89b-12d3-a456-426614174000",
-          hint: "Cole a chave aleatória (EVP) gerada no aplicativo do seu banco."
-        }
+        celular: { ph: "Ex: +5511999999999", hint: "Celular com +55 seguido do DDD e número." },
+        cpf: { ph: "Ex: 12345678900", hint: "Digite os 11 números do CPF sem pontos ou traços." },
+        cnpj: { ph: "Ex: 12345678000199", hint: "Digite os 14 números do CNPJ sem pontuação." },
+        email: { ph: "Ex: seuemail@dominio.com", hint: "Digite o e-mail exato cadastrado no banco." },
+        aleatoria: { ph: "Ex: 123e4567-e89b-12d3-a456-426614174000", hint: "Cole a chave aleatória (EVP) do seu banco." }
       };
-
       input.placeholder = map[type].ph;
       hint.textContent = map[type].hint;
     }
@@ -1575,23 +1702,18 @@
       if (!k) return "";
       if (type === "celular") {
         const digits = k.replace(/\D/g, "");
-        if (digits.startsWith("55") && (digits.length === 12 || digits.length === 13)) {
-          return "+" + digits;
-        }
-        if (digits.length === 10 || digits.length === 11) {
-          return "+55" + digits;
-        }
+        if (digits.startsWith("55") && (digits.length === 12 || digits.length === 13)) return "+" + digits;
+        if (digits.length === 10 || digits.length === 11) return "+55" + digits;
         return k;
       }
-      if (type === "cpf" || type === "cnpj") {
-        return k.replace(/\D/g, "");
-      }
-      if (type === "email") {
-        return k.toLowerCase();
-      }
+      if (type === "cpf" || type === "cnpj") return k.replace(/\D/g, "");
+      if (type === "email") return k.toLowerCase();
       return k;
     }
 
+    // =========================================================
+    // MENU E SEÇÕES ADMIN
+    // =========================================================
     async function openSettingsMenu() {
       if (!(await ensureLicenseAccess())) return;
       document.getElementById("modal-settings").classList.remove("hidden");
@@ -1605,34 +1727,32 @@
       closeSettingsMenu();
       confirmClearAllStep = false;
       await loadAllData();
-
       hideAllScreens();
       document.getElementById("screen-admin").classList.remove("hidden");
-      ["admin-debtors", "admin-history", "admin-products", "admin-pix"].forEach(id => {
-        document.getElementById(id).classList.add("hidden");
-      });
+      ["admin-finance", "admin-history", "admin-products", "admin-pix"].forEach(id => document.getElementById(id).classList.add("hidden"));
 
-      if (section === "debtors") {
-        document.getElementById("admin-title").textContent = "Inadimplentes";
-        document.getElementById("admin-debtors").classList.remove("hidden");
+      if (section === "finance") {
+        document.getElementById("admin-title").textContent = "Financeiro";
+        document.getElementById("admin-finance").classList.remove("hidden");
         selectedDebtorSaleIds.clear();
         const searchInp = document.getElementById("debtors-search-input");
         if (searchInp) searchInp.value = "";
+        updateLicenseBadge();
+        renderFinanceDashboard();
         renderDebtors();
       } else if (section === "history") {
         document.getElementById("admin-title").textContent = "Histórico de Vendas";
         document.getElementById("admin-history").classList.remove("hidden");
         renderHistoryByMonth();
       } else if (section === "products") {
-        document.getElementById("admin-title").textContent = "Produtos e Fotos";
+        document.getElementById("admin-title").textContent = "Produtos e Estoque";
         document.getElementById("admin-products").classList.remove("hidden");
         renderAdminProducts();
       } else if (section === "pix") {
         document.getElementById("admin-title").textContent = "Chave PIX";
         document.getElementById("admin-pix").classList.remove("hidden");
         const savedKey = (currentPixConfig && currentPixConfig.key) || "";
-        const detectedType = detectPixType(savedKey);
-        document.getElementById("pix-type-select").value = detectedType;
+        document.getElementById("pix-type-select").value = detectPixType(savedKey);
         onPixTypeChange();
         document.getElementById("pix-key-input").value = savedKey;
         document.getElementById("pix-name-input").value = (currentPixConfig && currentPixConfig.name) || "";
@@ -1640,10 +1760,264 @@
       }
     }
 
-    let selectedDebtorSaleIds = new Set();
+    // =========================================================
+    // FINANCEIRO: META + GRÁFICOS ESTILO TERMINAL DE AÇÕES
+    // =========================================================
+    function openGoalModal() {
+      document.getElementById("goal-input").value = monthlyGoal;
+      document.getElementById("modal-goal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("goal-input").focus(), 60);
+    }
 
+    function closeGoalModal() {
+      document.getElementById("modal-goal").classList.add("hidden");
+    }
+
+    async function saveMonthlyGoal(e) {
+      e.preventDefault();
+      const val = parseFloat(document.getElementById("goal-input").value);
+      if (!Number.isFinite(val) || val <= 0) return;
+      monthlyGoal = val;
+      const locId = getActiveLocacaoId();
+      localStorage.setItem(`mc_meta_vendas_${locId}`, String(val));
+      try {
+        await sb.from("config_sistema").upsert({
+          chave: `meta_vendas_${locId}`,
+          valor: String(val),
+          atualizado_em: new Date().toISOString()
+        });
+      } catch (_) {}
+      closeGoalModal();
+      renderFinanceDashboard();
+      showToast("Meta mensal atualizada");
+    }
+
+    function getCurrentMonthSales() {
+      const nowKey = getMonthKey(new Date().toISOString());
+      return sales.filter(s => getMonthKey(s.data_venda) === nowKey);
+    }
+
+    function renderFinanceDashboard() {
+      const monthSales = getCurrentMonthSales();
+      const total = monthSales.reduce((acc, s) => acc + Number(s.valor_total), 0);
+      const paid = monthSales.filter(s => s.pago).reduce((acc, s) => acc + Number(s.valor_total), 0);
+      const pending = total - paid;
+
+      document.getElementById("fin-kpi-total").textContent = formatBRL(total);
+      document.getElementById("fin-kpi-paid").textContent = formatBRL(paid);
+      document.getElementById("fin-kpi-pending").textContent = formatBRL(pending);
+
+      const pct = Math.min(100, monthlyGoal > 0 ? Math.round((total / monthlyGoal) * 100) : 0);
+      const remaining = Math.max(0, monthlyGoal - total);
+      document.getElementById("fin-goal-current").textContent = formatBRL(total);
+      document.getElementById("fin-goal-target").textContent = formatBRL(monthlyGoal);
+      document.getElementById("fin-goal-bar").style.width = `${pct}%`;
+      document.getElementById("fin-goal-pct").textContent = `${pct}% atingido`;
+      document.getElementById("fin-goal-remaining").textContent = remaining > 0 ? `Falta ${formatBRL(remaining)}` : "Meta batida!";
+
+      renderFinanceCharts();
+    }
+
+    function setMainChartType(type) {
+      mainChartType = type;
+      localStorage.setItem("mc_main_chart_type", type);
+      renderFinanceCharts();
+    }
+
+    function pinMainChart(key) {
+      mainChartKey = key;
+      localStorage.setItem("mc_main_chart_key", key);
+      renderFinanceCharts();
+      updateGalleryPinButtons();
+      showToast("Gráfico definido como principal");
+    }
+
+    function getChartDataByKey(key) {
+      const source = sales;
+      if (key === "products") {
+        const map = new Map();
+        for (const s of source) {
+          const n = (s.produto_nome || "Item").trim();
+          map.set(n, (map.get(n) || 0) + Number(s.valor_total));
+        }
+        const sorted = [...map.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
+        return {
+          title: "Produtos Mais Vendidos",
+          subtitle: sorted.length ? `Líder: ${sorted[0][0]} (${formatBRL(sorted[0][1])})` : "Sem vendas registradas",
+          labels: sorted.length ? sorted.map(x => x[0]) : ["Sem dados"],
+          values: sorted.length ? sorted.map(x => Number(x[1].toFixed(2))) : [0],
+          colors: ["#0ea5e9", "#10b981", "#6366f1", "#f59e0b", "#14b8a6", "#ec4899"]
+        };
+      }
+      if (key === "weekdays") {
+        const days = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+        const totals = [0, 0, 0, 0, 0, 0, 0];
+        for (const s of source) {
+          const d = new Date(s.data_venda);
+          if (!isNaN(d.getTime())) totals[d.getDay()] += Number(s.valor_total);
+        }
+        let maxIdx = 0;
+        totals.forEach((v, i) => { if (v > totals[maxIdx]) maxIdx = i; });
+        return {
+          title: "Dias da Semana que Mais Venderam",
+          subtitle: totals[maxIdx] > 0 ? `Dia campeão: ${days[maxIdx]} (${formatBRL(totals[maxIdx])})` : "Sem vendas registradas",
+          labels: days,
+          values: totals.map(v => Number(v.toFixed(2))),
+          colors: ["#38bdf8", "#0ea5e9", "#10b981", "#6366f1", "#f59e0b", "#14b8a6", "#8b5cf6"]
+        };
+      }
+      const paid = source.filter(s => s.pago).reduce((acc, s) => acc + Number(s.valor_total), 0);
+      const pending = source.filter(s => !s.pago).reduce((acc, s) => acc + Number(s.valor_total), 0);
+      return {
+        title: "Recebido vs Pendente",
+        subtitle: `Total acumulado: ${formatBRL(paid + pending)}`,
+        labels: ["Recebido", "Pendente"],
+        values: [Number(paid.toFixed(2)), Number(pending.toFixed(2))],
+        colors: ["#10b981", "#f59e0b"]
+      };
+    }
+
+    function buildChartConfig(canvasEl, key, forcedType) {
+      const dark = isDark();
+      const textColor = dark ? "#94a3b8" : "#64748b";
+      const gridColor = dark ? "rgba(148,163,184,0.10)" : "rgba(15,23,42,0.06)";
+      const ds = getChartDataByKey(key);
+      const type = forcedType || "bar";
+      const ctx = canvasEl.getContext("2d");
+
+      let bg = ds.colors;
+      let borderColor = ds.colors;
+      let fill = false;
+
+      if (type === "line") {
+        const grad = ctx.createLinearGradient(0, 0, 0, 220);
+        grad.addColorStop(0, "rgba(14,165,233,0.38)");
+        grad.addColorStop(1, "rgba(14,165,233,0.0)");
+        bg = grad;
+        borderColor = "#0ea5e9";
+        fill = true;
+      }
+
+      const isRound = type === "doughnut";
+      return {
+        type,
+        data: {
+          labels: ds.labels,
+          datasets: [{
+            data: ds.values,
+            backgroundColor: bg,
+            borderColor: isRound ? (dark ? "#0f1626" : "#ffffff") : borderColor,
+            borderWidth: isRound ? 3 : 2,
+            borderRadius: type === "bar" ? 8 : 0,
+            tension: 0.36,
+            fill,
+            pointRadius: type === "line" ? 4 : 0,
+            pointBackgroundColor: "#38bdf8",
+            pointHoverRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: isRound ? "66%" : undefined,
+          plugins: {
+            legend: {
+              display: isRound,
+              position: "bottom",
+              labels: { color: textColor, boxWidth: 10, padding: 12, font: { size: 11, weight: "700" } }
+            },
+            tooltip: {
+              backgroundColor: "#0b1220",
+              titleColor: "#f8fafc",
+              bodyColor: "#38bdf8",
+              borderColor: "rgba(56,189,248,0.3)",
+              borderWidth: 1,
+              padding: 10,
+              callbacks: {
+                label: (c) => ` ${formatBRL(c.parsed && typeof c.parsed === "object" ? c.parsed.y : c.parsed)}`
+              }
+            }
+          },
+          scales: isRound ? {} : {
+            x: {
+              grid: { display: false },
+              ticks: { color: textColor, font: { size: 10, weight: "700" } }
+            },
+            y: {
+              beginAtZero: true,
+              grid: { color: gridColor },
+              ticks: {
+                color: textColor,
+                font: { size: 10, weight: "600" },
+                callback: (v) => `R$ ${v}`
+              }
+            }
+          }
+        }
+      };
+    }
+
+    function renderFinanceCharts() {
+      const ds = getChartDataByKey(mainChartKey);
+      document.getElementById("main-chart-title").textContent = ds.title;
+      document.getElementById("main-chart-subtitle").textContent = ds.subtitle;
+
+      ["bar", "line", "doughnut"].forEach(t => {
+        const btn = document.getElementById(`btn-ct-${t}`);
+        if (!btn) return;
+        const active = mainChartType === t;
+        btn.className = active
+          ? "px-2 py-1 rounded-md text-[10px] font-extrabold bg-white dark:bg-sky-500 text-slate-900 dark:text-slate-950 shadow-sm transition"
+          : "px-2 py-1 rounded-md text-[10px] font-extrabold text-slate-500 dark:text-slate-400 transition";
+      });
+
+      const canvas = document.getElementById("canvas-main-chart");
+      if (!canvas) return;
+      if (chartInstances.main) chartInstances.main.destroy();
+      chartInstances.main = new Chart(canvas, buildChartConfig(canvas, mainChartKey, mainChartType));
+    }
+
+    function updateGalleryPinButtons() {
+      ["products", "weekdays", "status"].forEach(k => {
+        const btn = document.getElementById(`pin-btn-${k}`);
+        if (!btn) return;
+        const isPinned = mainChartKey === k;
+        btn.textContent = isPinned ? "Principal atual" : "Fixar principal";
+        btn.className = isPinned
+          ? "text-[10px] font-extrabold px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 border border-sky-500"
+          : "text-[10px] font-extrabold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700";
+      });
+    }
+
+    function openChartsGalleryModal() {
+      document.getElementById("modal-charts-gallery").classList.remove("hidden");
+      updateGalleryPinButtons();
+      setTimeout(renderGalleryCharts, 40);
+    }
+
+    function closeChartsGalleryModal() {
+      document.getElementById("modal-charts-gallery").classList.add("hidden");
+    }
+
+    function renderGalleryCharts() {
+      const map = [
+        { key: "products", id: "canvas-gal-products", type: "bar" },
+        { key: "weekdays", id: "canvas-gal-weekdays", type: "line" },
+        { key: "status", id: "canvas-gal-status", type: "doughnut" }
+      ];
+      map.forEach(item => {
+        const el = document.getElementById(item.id);
+        if (!el) return;
+        if (chartInstances[item.key]) chartInstances[item.key].destroy();
+        chartInstances[item.key] = new Chart(el, buildChartConfig(el, item.key, item.type));
+      });
+    }
+
+    // =========================================================
+    // PENDÊNCIAS / RECEBIMENTOS (SEM "FIADO", COM BUSCA + PIX)
+    // =========================================================
     function normalizeSearchText(str) {
-      return (str || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+      return (str || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
     }
 
     function getFilteredUnpaidSales() {
@@ -1657,27 +2031,17 @@
       const inp = document.getElementById("debtors-search-input");
       const clearBtn = document.getElementById("btn-clear-debtors-search");
       const val = (inp?.value || "").trim();
-      if (clearBtn) {
-        clearBtn.classList.toggle("hidden", !val);
-      }
-      // Ao filtrar por um cliente específico, já seleciona automaticamente tudo o que ele deve para agilizar
+      if (clearBtn) clearBtn.classList.toggle("hidden", !val);
       const filtered = getFilteredUnpaidSales();
       selectedDebtorSaleIds.clear();
-      if (val) {
-        filtered.forEach(s => selectedDebtorSaleIds.add(String(s.id)));
-      }
+      if (val) filtered.forEach(s => selectedDebtorSaleIds.add(String(s.id)));
       renderDebtors();
     }
 
     function selectDebtorClientChip(clientName) {
       const inp = document.getElementById("debtors-search-input");
       if (!inp) return;
-      const current = normalizeSearchText(inp.value);
-      const target = normalizeSearchText(clientName);
-      if (current === target) {
-        clearDebtorsSearch();
-        return;
-      }
+      if (normalizeSearchText(inp.value) === normalizeSearchText(clientName)) { clearDebtorsSearch(); return; }
       inp.value = clientName;
       onDebtorsSearchInput();
     }
@@ -1693,11 +2057,8 @@
 
     function toggleDebtorSaleSelection(saleId) {
       const key = String(saleId);
-      if (selectedDebtorSaleIds.has(key)) {
-        selectedDebtorSaleIds.delete(key);
-      } else {
-        selectedDebtorSaleIds.add(key);
-      }
+      if (selectedDebtorSaleIds.has(key)) selectedDebtorSaleIds.delete(key);
+      else selectedDebtorSaleIds.add(key);
       renderDebtors();
     }
 
@@ -1705,33 +2066,25 @@
       const filtered = getFilteredUnpaidSales();
       if (!filtered.length) return;
       const allSelected = filtered.every(s => selectedDebtorSaleIds.has(String(s.id)));
-      if (allSelected) {
-        filtered.forEach(s => selectedDebtorSaleIds.delete(String(s.id)));
-      } else {
-        filtered.forEach(s => selectedDebtorSaleIds.add(String(s.id)));
-      }
+      if (allSelected) filtered.forEach(s => selectedDebtorSaleIds.delete(String(s.id)));
+      else filtered.forEach(s => selectedDebtorSaleIds.add(String(s.id)));
       renderDebtors();
     }
 
     function renderDebtors() {
       const allUnpaid = sales.filter(s => !s.pago);
       const validIds = new Set(allUnpaid.map(s => String(s.id)));
-      for (const id of [...selectedDebtorSaleIds]) {
-        if (!validIds.has(id)) selectedDebtorSaleIds.delete(id);
-      }
+      for (const id of [...selectedDebtorSaleIds]) if (!validIds.has(id)) selectedDebtorSaleIds.delete(id);
 
       const rawQuery = (document.getElementById("debtors-search-input")?.value || "").trim();
       const filtered = getFilteredUnpaidSales();
-
       const totalDisplayed = filtered.reduce((acc, s) => acc + Number(s.valor_total), 0);
+
       const labelEl = document.getElementById("debtors-total-amount-label");
-      if (labelEl) {
-        labelEl.textContent = rawQuery ? `Total de "${rawQuery}"` : "Total a Receber";
-      }
+      if (labelEl) labelEl.textContent = rawQuery ? `Total de "${rawQuery}"` : "Total a Receber";
       document.getElementById("debtors-total-amount").textContent = formatBRL(totalDisplayed);
       document.getElementById("debtors-count-badge").textContent = `${filtered.length} pendente(s)`;
 
-      // Chips rápidos com o nome e total devido por cada cliente
       const chipsEl = document.getElementById("debtors-client-chips");
       if (chipsEl) {
         const byClient = new Map();
@@ -1739,42 +2092,30 @@
           const name = (s.cliente_nome || "Sem nome").trim();
           byClient.set(name, (byClient.get(name) || 0) + Number(s.valor_total));
         }
-        if (byClient.size === 0) {
-          chipsEl.innerHTML = "";
-        } else {
-          const normQ = normalizeSearchText(rawQuery);
-          chipsEl.innerHTML = [...byClient.entries()]
-            .sort((a, b) => b[1] - a[1])
-            .map(([name, sum]) => {
-              const isActive = normQ && normalizeSearchText(name) === normQ;
-              const encodedName = encodeURIComponent(name);
-              return `
-                <button type="button" onclick="selectDebtorClientChip(decodeURIComponent('${encodedName}'))" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold border transition active:scale-95 ${
-                  isActive
-                    ? "bg-amber-500 text-white border-amber-500 shadow-xs"
-                    : "bg-amber-50 text-amber-900 border-amber-200"
-                }">
-                  ${name} (${formatBRL(sum)})
-                </button>`;
-            }).join("");
-        }
+        const normQ = normalizeSearchText(rawQuery);
+        chipsEl.innerHTML = [...byClient.entries()].sort((a, b) => b[1] - a[1]).map(([name, sum]) => {
+          const isActive = normQ && normalizeSearchText(name) === normQ;
+          return `
+            <button type="button" onclick="selectDebtorClientChip(decodeURIComponent('${encodeURIComponent(name)}'))" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-extrabold border transition active:scale-95 tabular-nums ${
+              isActive
+                ? "bg-amber-500 text-white border-amber-500"
+                : "bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-500/25"
+            }">
+              ${name} (${formatBRL(sum)})
+            </button>`;
+        }).join("");
       }
 
-      // Barra de seleção e QR Code PIX
       const bulkBar = document.getElementById("debtors-bulk-bar");
       const selectedItems = allUnpaid.filter(s => selectedDebtorSaleIds.has(String(s.id)));
       if (bulkBar) {
         if (filtered.length > 0) {
           bulkBar.classList.remove("hidden");
-          const selTotal = selectedItems.reduce((acc, s) => acc + Number(s.valor_total), 0);
           document.getElementById("debtors-selected-count").textContent = selectedItems.length;
-          document.getElementById("debtors-selected-total").textContent = formatBRL(selTotal);
-
-          const allFilteredSelected = filtered.length > 0 && filtered.every(s => selectedDebtorSaleIds.has(String(s.id)));
+          document.getElementById("debtors-selected-total").textContent = formatBRL(selectedItems.reduce((acc, s) => acc + Number(s.valor_total), 0));
+          const allFilteredSelected = filtered.every(s => selectedDebtorSaleIds.has(String(s.id)));
           const toggleAllBtn = document.getElementById("btn-toggle-all-debtors");
-          if (toggleAllBtn) {
-            toggleAllBtn.textContent = allFilteredSelected ? "Desmarcar tudo" : "Selecionar tudo";
-          }
+          if (toggleAllBtn) toggleAllBtn.textContent = allFilteredSelected ? "Desmarcar tudo" : "Selecionar tudo";
         } else {
           bulkBar.classList.add("hidden");
         }
@@ -1782,12 +2123,11 @@
 
       const list = document.getElementById("debtors-list");
       if (!allUnpaid.length) {
-        list.innerHTML = `<div class="bg-white rounded-3xl p-8 text-center border border-slate-200 text-slate-500 font-bold">Nenhum pagamento pendente! 🎉</div>`;
+        list.innerHTML = `<div class="fintech-card rounded-3xl p-8 text-center text-slate-500 dark:text-slate-400 text-xs font-bold">Nenhum pagamento pendente.</div>`;
         return;
       }
-
       if (!filtered.length) {
-        list.innerHTML = `<div class="bg-white rounded-3xl p-8 text-center border border-slate-200 text-slate-500 font-bold">Nenhuma pendência encontrada para "${rawQuery}".</div>`;
+        list.innerHTML = `<div class="fintech-card rounded-3xl p-8 text-center text-slate-500 dark:text-slate-400 text-xs font-bold">Nenhuma pendência encontrada para "${rawQuery}".</div>`;
         return;
       }
 
@@ -1795,18 +2135,18 @@
         const dt = new Date(s.data_venda).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
         const isChecked = selectedDebtorSaleIds.has(String(s.id));
         return `
-          <div onclick="toggleDebtorSaleSelection('${s.id}')" class="cursor-pointer bg-white p-3.5 rounded-3xl border ${isChecked ? "border-amber-500 ring-2 ring-amber-400/40 bg-amber-50/30" : "border-slate-200"} shadow-sm flex items-center justify-between gap-2.5 transition">
+          <div onclick="toggleDebtorSaleSelection('${s.id}')" class="cursor-pointer fintech-card p-3.5 rounded-3xl ${isChecked ? "ring-2 ring-amber-500/70" : ""} flex items-center justify-between gap-2.5 transition">
             <div class="flex items-center gap-3 min-w-0">
-              <div class="w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 ${isChecked ? "bg-amber-500 border-amber-500 text-white" : "border-slate-300 bg-white"}">
-                ${isChecked ? `<span class="text-xs font-black">✓</span>` : ""}
+              <div class="w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 ${isChecked ? "bg-amber-500 border-amber-500 text-white" : "border-slate-300 dark:border-slate-600"}">
+                ${isChecked ? `<span class="text-[10px] font-black">✓</span>` : ""}
               </div>
               <div class="min-w-0">
-                <p class="font-black text-slate-900 text-base truncate">${s.cliente_nome}</p>
-                <p class="text-sm font-semibold text-slate-600 truncate">${s.quantidade}x ${s.produto_nome}</p>
-                <p class="text-xs text-slate-400 mt-0.5">${dt} • <strong class="text-amber-600">${formatBRL(s.valor_total)}</strong></p>
+                <p class="font-black text-slate-900 dark:text-white text-sm truncate">${s.cliente_nome}</p>
+                <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 truncate">${s.quantidade}x ${s.produto_nome}</p>
+                <p class="text-[11px] text-slate-400 mt-0.5 tabular-nums">${dt} • <strong class="text-amber-600 dark:text-amber-400">${formatBRL(s.valor_total)}</strong></p>
               </div>
             </div>
-            <button type="button" onclick="event.stopPropagation(); markAsPaid('${s.id}')" class="shrink-0 px-3.5 py-2.5 rounded-2xl bg-emerald-600 text-white font-extrabold text-xs shadow active:scale-95">
+            <button type="button" onclick="event.stopPropagation(); markAsPaid('${s.id}')" class="shrink-0 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-[11px] active:scale-95">
               Dar Baixa
             </button>
           </div>`;
@@ -1815,14 +2155,11 @@
 
     function openSelectedDebtorsPix() {
       if (!currentPixConfig || !currentPixConfig.key || !currentPixConfig.name || !currentPixConfig.city) {
-        showToast("⚠️ Configure sua chave PIX completa primeiro na engrenagem!");
+        showToast("Configure sua chave PIX primeiro na engrenagem.");
         return;
       }
-
       const unpaid = sales.filter(s => !s.pago);
       let targetItems = unpaid.filter(s => selectedDebtorSaleIds.has(String(s.id)));
-
-      // Se nenhum item estiver marcado, mas houver pesquisa/filtro ativo, seleciona todos os filtrados automaticamente
       if (!targetItems.length) {
         const filtered = getFilteredUnpaidSales();
         if (filtered.length > 0) {
@@ -1831,41 +2168,26 @@
           renderDebtors();
         }
       }
-
-      if (!targetItems.length) {
-        showToast("⚠️ Selecione pelo menos um item para gerar o PIX!");
-        return;
-      }
-
-      const totalAmount = targetItems.reduce((acc, s) => acc + Number(s.valor_total), 0);
-      const targetIds = targetItems.map(s => s.id);
-      renderPixQrModal(totalAmount, currentPixConfig, targetIds);
+      if (!targetItems.length) { showToast("Selecione pelo menos um item."); return; }
+      renderPixQrModal(targetItems.reduce((acc, s) => acc + Number(s.valor_total), 0), currentPixConfig, targetItems.map(s => s.id));
     }
 
     async function markSelectedDebtorsAsPaid() {
-      const unpaid = sales.filter(s => !s.pago);
-      const targetItems = unpaid.filter(s => selectedDebtorSaleIds.has(String(s.id)));
-      if (!targetItems.length) {
-        showToast("⚠️ Selecione pelo menos um item para dar baixa!");
-        return;
-      }
+      const targetItems = sales.filter(s => !s.pago && selectedDebtorSaleIds.has(String(s.id)));
+      if (!targetItems.length) { showToast("Selecione pelo menos um item."); return; }
       await settleDebtorSaleIds(targetItems.map(s => s.id));
     }
 
     async function settleDebtorSaleIds(saleIds) {
       if (!saleIds || !saleIds.length) return;
       try {
-        const { error } = await sb
-          .from("vendas")
-          .update({ pago: true, data_pagamento: new Date().toISOString() })
-          .in("id", saleIds)
-          .eq("locacao_id", getActiveLocacaoId());
+        const { error } = await sb.from("vendas").update({ pago: true, data_pagamento: new Date().toISOString() }).in("id", saleIds).eq("locacao_id", getActiveLocacaoId());
         if (error) throw error;
-
         saleIds.forEach(id => selectedDebtorSaleIds.delete(String(id)));
         await loadAllData();
+        renderFinanceDashboard();
         renderDebtors();
-        showToast(`✅ ${saleIds.length} pendência(s) baixada(s) como paga!`);
+        showToast(`${saleIds.length} pendência(s) baixada(s).`);
       } catch (err) {
         console.error(err);
         showToast("Erro ao atualizar pagamentos.");
@@ -1876,15 +2198,16 @@
       await settleDebtorSaleIds([saleId]);
     }
 
+    // =========================================================
+    // HISTÓRICO, PRODUTOS E PIX
+    // =========================================================
     function renderHistoryByMonth() {
       confirmClearAllStep = false;
       const clearBtn = document.getElementById("btn-clear-all-history");
       clearBtn.textContent = "Apagar histórico todo";
       clearBtn.className = "px-3 py-1.5 rounded-xl bg-red-600 text-white text-xs font-extrabold active:scale-95 transition";
-
       const tabsContainer = document.getElementById("month-tabs");
       const list = document.getElementById("history-list");
-
       if (!sales.length) {
         tabsContainer.innerHTML = `<span class="text-xs text-slate-400 font-semibold">Nenhum mês registrado</span>`;
         document.getElementById("hist-total").textContent = formatBRL(0);
@@ -1892,59 +2215,44 @@
         document.getElementById("hist-pending").textContent = formatBRL(0);
         clearBtn.disabled = true;
         clearBtn.classList.add("opacity-40");
-        list.innerHTML = `<div class="bg-white rounded-3xl p-8 text-center border border-slate-200 text-slate-500 font-bold">Nenhuma venda no histórico.</div>`;
+        list.innerHTML = `<div class="fintech-card rounded-3xl p-8 text-center text-slate-500 dark:text-slate-400 text-xs font-bold">Nenhuma venda no histórico.</div>`;
         return;
       }
-
       clearBtn.disabled = false;
       clearBtn.classList.remove("opacity-40");
-
       const months = [...new Set(sales.map(s => getMonthKey(s.data_venda)))].sort((a, b) => b.localeCompare(a));
-      if (!months.includes(selectedMonthKey)) {
-        selectedMonthKey = months[0];
-      }
-
-      tabsContainer.innerHTML = months.map(mKey => {
-        const active = mKey === selectedMonthKey;
-        return `
-          <button onclick="selectMonth('${mKey}')" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold border transition ${
-            active
-              ? "bg-slate-900 text-white border-slate-900 shadow-sm"
-              : "bg-white text-slate-700 border-slate-200"
-          }">
-            ${formatMonthLabel(mKey)}
-          </button>`;
-      }).join("");
+      if (!months.includes(selectedMonthKey)) selectedMonthKey = months[0];
+      tabsContainer.innerHTML = months.map(mKey => `
+        <button onclick="selectMonth('${mKey}')" class="shrink-0 px-3.5 py-2 rounded-xl text-[11px] font-extrabold border transition ${
+          mKey === selectedMonthKey
+            ? "bg-slate-900 dark:bg-sky-500 text-white dark:text-slate-950 border-transparent"
+            : "fintech-surface text-slate-600 dark:text-slate-300"
+        }">${formatMonthLabel(mKey)}</button>`).join("");
 
       const monthSales = sales.filter(s => getMonthKey(s.data_venda) === selectedMonthKey);
       const total = monthSales.reduce((acc, s) => acc + Number(s.valor_total), 0);
       const paid = monthSales.filter(s => s.pago).reduce((acc, s) => acc + Number(s.valor_total), 0);
-      const pending = total - paid;
-
       document.getElementById("hist-total").textContent = formatBRL(total);
       document.getElementById("hist-paid").textContent = formatBRL(paid);
-      document.getElementById("hist-pending").textContent = formatBRL(pending);
+      document.getElementById("hist-pending").textContent = formatBRL(total - paid);
 
       list.innerHTML = monthSales.map(s => {
         const dt = new Date(s.data_venda).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
         const statusTag = s.pago
-          ? `<span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Pago</span>`
-          : `<span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Fiado</span>`;
-
+          ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">Recebido</span>`
+          : `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300">Posterior</span>`;
         return `
-          <div class="bg-white p-3.5 rounded-2xl border border-slate-200 flex items-center justify-between gap-2">
-            <div>
+          <div class="fintech-card p-3.5 rounded-2xl flex items-center justify-between gap-2">
+            <div class="min-w-0">
               <div class="flex items-center gap-2 flex-wrap">
-                <p class="font-extrabold text-slate-900 text-sm">${s.quantidade}x ${s.produto_nome}</p>
+                <p class="font-extrabold text-slate-900 dark:text-white text-xs truncate">${s.quantidade}x ${s.produto_nome}</p>
                 ${statusTag}
               </div>
-              <p class="text-xs text-slate-500 mt-0.5">${s.cliente_nome} • ${dt}</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${s.cliente_nome} • ${dt}</p>
             </div>
-            <div class="flex items-center gap-2.5 shrink-0">
-              <p class="font-black text-slate-900 text-sm">${formatBRL(s.valor_total)}</p>
-              <button onclick="deleteSingleSale('${s.id}')" title="Apagar esta venda" class="px-2.5 py-1.5 rounded-xl bg-red-50 text-red-600 text-xs font-extrabold active:scale-95">
-                Apagar
-              </button>
+            <div class="flex items-center gap-2 shrink-0">
+              <p class="font-black text-slate-900 dark:text-white text-xs tabular-nums">${formatBRL(s.valor_total)}</p>
+              <button onclick="deleteSingleSale('${s.id}')" class="px-2.5 py-1.5 rounded-xl bg-red-500/10 text-red-600 dark:text-red-400 text-[11px] font-extrabold active:scale-95">Apagar</button>
             </div>
           </div>`;
       }).join("");
@@ -1957,16 +2265,11 @@
 
     async function deleteSingleSale(saleId) {
       try {
-        const { error } = await sb
-          .from("vendas")
-          .delete()
-          .eq("id", saleId)
-          .eq("locacao_id", getActiveLocacaoId());
+        const { error } = await sb.from("vendas").delete().eq("id", saleId).eq("locacao_id", getActiveLocacaoId());
         if (error) throw error;
-
         await loadAllData();
         renderHistoryByMonth();
-        showToast("🗑️ Venda removida do histórico.");
+        showToast("Venda removida do histórico.");
       } catch (err) {
         console.error(err);
         showToast("Erro ao apagar venda.");
@@ -1988,21 +2291,16 @@
         }, 4000);
         return;
       }
-
       btn.disabled = true;
       btn.textContent = "Apagando...";
       try {
-        const { error } = await sb
-          .from("vendas")
-          .delete()
-          .eq("locacao_id", getActiveLocacaoId());
+        const { error } = await sb.from("vendas").delete().eq("locacao_id", getActiveLocacaoId());
         if (error) throw error;
-
         confirmClearAllStep = false;
         selectedMonthKey = "";
         await loadAllData();
         renderHistoryByMonth();
-        showToast("🗑️ Todo o histórico foi apagado.");
+        showToast("Todo o histórico foi apagado.");
       } catch (err) {
         console.error(err);
         showToast("Erro ao apagar histórico.");
@@ -2014,37 +2312,27 @@
     function handleImageUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
-
       const reader = new FileReader();
       reader.onload = (e) => {
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement("canvas");
           const MAX_SIZE = 400;
-          let w = img.width;
-          let h = img.height;
+          let w = img.width, h = img.height;
           if (w > h && w > MAX_SIZE) { h *= MAX_SIZE / w; w = MAX_SIZE; }
           else if (h > MAX_SIZE) { w *= MAX_SIZE / h; h = MAX_SIZE; }
-
           canvas.width = w;
           canvas.height = h;
           canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-          const compressedBase64 = canvas.toDataURL("image/jpeg", 0.72);
-
-          document.getElementById("prod-photo-url").value = compressedBase64;
+          const base64 = canvas.toDataURL("image/jpeg", 0.72);
+          document.getElementById("prod-photo-url").value = base64;
           const prev = document.getElementById("prod-preview");
-          prev.src = compressedBase64;
+          prev.src = base64;
           prev.classList.remove("hidden");
         };
         img.src = e.target.result;
       };
       reader.readAsDataURL(file);
-    }
-
-    function getProductStock(p) {
-      if (!p) return 0;
-      const val = Number(p.estoque);
-      return Number.isFinite(val) ? Math.max(0, Math.floor(val)) : 0;
     }
 
     function openStockModal(id) {
@@ -2063,31 +2351,23 @@
 
     function stepQuickStock(delta) {
       const input = document.getElementById("stock-modal-qty-input");
-      const current = parseInt(input.value, 10) || 0;
-      input.value = Math.max(0, current + delta);
+      input.value = Math.max(0, (parseInt(input.value, 10) || 0) + delta);
     }
 
     async function saveQuickStock(e) {
       e.preventDefault();
       const id = document.getElementById("stock-modal-prod-id").value;
       const estoque = Math.max(0, parseInt(document.getElementById("stock-modal-qty-input").value, 10) || 0);
-      const locId = getActiveLocacaoId();
-
       try {
-        const { error } = await sb
-          .from("produtos")
-          .update({ estoque })
-          .eq("id", id)
-          .eq("locacao_id", locId);
+        const { error } = await sb.from("produtos").update({ estoque }).eq("id", id).eq("locacao_id", getActiveLocacaoId());
         if (error) throw error;
-
         closeStockModal();
         await loadAllData();
         renderAdminProducts();
-        showToast(`✅ Estoque atualizado: ${estoque} un.`);
+        showToast(`Estoque atualizado: ${estoque} un.`);
       } catch (err) {
         console.error(err);
-        showToast("Erro ao salvar estoque (verifique a coluna estoque no Supabase).");
+        showToast("Erro ao salvar estoque.");
       }
     }
 
@@ -2099,29 +2379,22 @@
       const estoque = Math.max(0, parseInt(document.getElementById("prod-stock").value, 10) || 0);
       const foto_url = document.getElementById("prod-photo-url").value.trim() || null;
       const locId = getActiveLocacaoId();
-
       try {
         if (id) {
-          const { error } = await sb
-            .from("produtos")
-            .update({ nome, preco, estoque, foto_url })
-            .eq("id", id)
-            .eq("locacao_id", locId);
+          const { error } = await sb.from("produtos").update({ nome, preco, estoque, foto_url }).eq("id", id).eq("locacao_id", locId);
           if (error) throw error;
-          showToast("✅ Produto atualizado!");
+          showToast("Produto atualizado");
         } else {
-          const { error } = await sb
-            .from("produtos")
-            .insert([{ locacao_id: locId, nome, preco, estoque, foto_url }]);
+          const { error } = await sb.from("produtos").insert([{ locacao_id: locId, nome, preco, estoque, foto_url }]);
           if (error) throw error;
-          showToast("✅ Produto cadastrado!");
+          showToast("Produto cadastrado");
         }
         resetProductForm();
         await loadAllData();
         renderAdminProducts();
       } catch (err) {
         console.error(err);
-        showToast("Erro ao salvar produto (verifique a coluna estoque no Supabase).");
+        showToast("Erro ao salvar produto.");
       }
     }
 
@@ -2135,14 +2408,9 @@
       document.getElementById("prod-stock").value = getProductStock(p);
       document.getElementById("prod-photo-url").value = p.foto_url || "";
       document.getElementById("btn-cancel-edit").classList.remove("hidden");
-
       const prev = document.getElementById("prod-preview");
-      if (p.foto_url) {
-        prev.src = p.foto_url;
-        prev.classList.remove("hidden");
-      } else {
-        prev.classList.add("hidden");
-      }
+      if (p.foto_url) { prev.src = p.foto_url; prev.classList.remove("hidden"); }
+      else prev.classList.add("hidden");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -2160,11 +2428,7 @@
     async function deleteProduct(id) {
       if (!confirm("Excluir este produto?")) return;
       try {
-        const { error } = await sb
-          .from("produtos")
-          .delete()
-          .eq("id", id)
-          .eq("locacao_id", getActiveLocacaoId());
+        const { error } = await sb.from("produtos").delete().eq("id", id).eq("locacao_id", getActiveLocacaoId());
         if (error) throw error;
         await loadAllData();
         renderAdminProducts();
@@ -2178,34 +2442,32 @@
     function renderAdminProducts() {
       const list = document.getElementById("admin-products-list");
       if (!products.length) {
-        list.innerHTML = `<p class="text-center text-sm text-slate-400 py-4">Nenhum produto cadastrado.</p>`;
+        list.innerHTML = `<p class="text-center text-xs text-slate-400 py-4">Nenhum produto cadastrado.</p>`;
         return;
       }
-
       list.innerHTML = products.map(p => {
         const stk = getProductStock(p);
         const stkBadge = stk > 0
-          ? `<span class="text-[11px] font-extrabold text-sky-700 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-full">Estoque: ${stk}</span>`
-          : `<span class="text-[11px] font-extrabold text-red-700 bg-red-50 border border-red-200 px-2 py-0.5 rounded-full">Sem estoque (0)</span>`;
+          ? `<span class="text-[10px] font-extrabold text-sky-700 dark:text-sky-300 bg-sky-500/10 px-2 py-0.5 rounded-full tabular-nums">Estoque: ${stk}</span>`
+          : `<span class="text-[10px] font-extrabold text-red-600 dark:text-red-400 bg-red-500/10 px-2 py-0.5 rounded-full">Sem estoque (0)</span>`;
         return `
-        <div class="bg-white p-3 rounded-2xl border border-slate-200 flex items-center justify-between gap-2">
-          <div class="flex items-center gap-3 min-w-0">
-            <img src="${p.foto_url || DEFAULT_IMG}" class="w-12 h-12 rounded-xl object-cover bg-slate-100 shrink-0" onerror="this.src='${DEFAULT_IMG}'" />
-            <div class="min-w-0">
-              <p class="font-extrabold text-slate-900 text-sm truncate">${p.nome}</p>
-              <div class="flex items-center gap-2 mt-0.5 flex-wrap">
-                <p class="text-xs font-bold text-emerald-600">${formatBRL(p.preco)}</p>
-                ${stkBadge}
+          <div class="fintech-card p-3 rounded-2xl flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+              <img src="${p.foto_url || DEFAULT_IMG}" class="w-11 h-11 rounded-xl object-cover bg-slate-100 dark:bg-slate-800 shrink-0" onerror="this.src='${DEFAULT_IMG}'" />
+              <div class="min-w-0">
+                <p class="font-extrabold text-slate-900 dark:text-white text-xs truncate">${p.nome}</p>
+                <div class="flex items-center gap-2 mt-0.5 flex-wrap">
+                  <p class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">${formatBRL(p.preco)}</p>
+                  ${stkBadge}
+                </div>
               </div>
             </div>
-          </div>
-          <div class="flex gap-1.5 shrink-0">
-            <button onclick="openStockModal('${p.id}')" class="px-2.5 py-2 rounded-xl bg-sky-50 text-sky-700 border border-sky-200 text-xs font-extrabold active:scale-95">Estoque</button>
-            <button onclick="editProduct('${p.id}')" class="px-2.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold active:scale-95">Editar</button>
-            <button onclick="deleteProduct('${p.id}')" class="px-2.5 py-2 rounded-xl bg-red-50 text-red-600 text-xs font-bold active:scale-95">Excluir</button>
-          </div>
-        </div>
-      `;
+            <div class="flex gap-1.5 shrink-0">
+              <button onclick="openStockModal('${p.id}')" class="px-2.5 py-1.5 rounded-xl bg-sky-500/15 text-sky-700 dark:text-sky-300 text-[11px] font-extrabold active:scale-95">Estoque</button>
+              <button onclick="editProduct('${p.id}')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-[11px] font-bold active:scale-95">Editar</button>
+              <button onclick="deleteProduct('${p.id}')" class="px-2.5 py-1.5 rounded-xl bg-red-500/10 text-red-600 dark:text-red-400 text-[11px] font-bold active:scale-95">Excluir</button>
+            </div>
+          </div>`;
       }).join("");
     }
 
@@ -2213,34 +2475,22 @@
       e.preventDefault();
       const locId = getActiveLocacaoId();
       const pixType = document.getElementById("pix-type-select").value;
-      const rawKey = document.getElementById("pix-key-input").value.trim();
-      const chave_pix = normalizePixKey(rawKey, pixType);
+      const chave_pix = normalizePixKey(document.getElementById("pix-key-input").value.trim(), pixType);
       const nome_recebedor = document.getElementById("pix-name-input").value.trim();
       const cidade = document.getElementById("pix-city-input").value.trim();
-
-      if (pixType === "cpf" && chave_pix.length !== 11) {
-        showToast("⚠️ CPF deve ter 11 números.");
-        return;
-      }
-      if (pixType === "cnpj" && chave_pix.length !== 14) {
-        showToast("⚠️ CNPJ deve ter 14 números.");
-        return;
-      }
-
+      if (pixType === "cpf" && chave_pix.length !== 11) { showToast("CPF deve ter 11 números."); return; }
+      if (pixType === "cnpj" && chave_pix.length !== 14) { showToast("CNPJ deve ter 14 números."); return; }
       try {
-        const { error } = await sb
-          .from("config_pix")
-          .upsert({
-            locacao_id: locId,
-            chave_pix,
-            nome_recebedor,
-            cidade,
-            atualizado_em: new Date().toISOString()
-          });
+        const { error } = await sb.from("config_pix").upsert({
+          locacao_id: locId,
+          chave_pix,
+          nome_recebedor,
+          cidade,
+          atualizado_em: new Date().toISOString()
+        });
         if (error) throw error;
-
         currentPixConfig = { key: chave_pix, name: nome_recebedor, city: cidade };
-        showToast("✅ Chave PIX salva na conta!");
+        showToast("Chave PIX salva na conta");
         goHome();
       } catch (err) {
         console.error(err);
